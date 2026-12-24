@@ -1,3 +1,12 @@
+## Why does the first public release start at version 11.0?
+
+You might be wondering why the first public release is version 11.0 instead of 1.0.
+
+This project was originally developed for my personal use. It went through multiple private versions, improvements, bug fixes and experiments before I decided to make it publicly available.
+
+Version 11.0 is simply the first version I decided to share with the community, not the first version of the project itself.
+
+I hope you enjoy using it as much as I enjoyed developing it! :3
 # HSR Team Organizer 11.0 Free — open source
 
 An unofficial Honkai: Star Rail organizer with profiles, notes, themes, free online builds, HoYoLAB relic comparisons and optional local AI. MIT-licensed code.
