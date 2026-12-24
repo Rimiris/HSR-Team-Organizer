@@ -1,3 +1,12 @@
+## Dlaczego pierwsza publiczna wersja ma numer 11.0?
+
+Pewnie zastanawiasz się, dlaczego pierwsze publiczne wydanie ma numer 11.0 zamiast 1.0.
+
+Projekt początkowo tworzyłem na własny użytek. Przeszedł przez wiele prywatnych wersji, ulepszeń, poprawek błędów i eksperymentów, zanim zdecydowałem się go publicznie udostępnić.
+
+Wersja 11.0 jest po prostu pierwszą wersją, którą postanowiłem podzielić się ze społecznością, a nie pierwszą wersją samego projektu.
+
+Mam nadzieję, że korzystanie z niego sprawi Wam tyle frajdy, ile mi sprawiło jego tworzenie! :3
 # HSR Team Organizer 11.0 Free — open source
 
 Nieoficjalny organizer Honkai: Star Rail. Profile, notatki, motywy, darmowe buildy online,
