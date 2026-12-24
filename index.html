@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="pl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Team Organizer 11.0 Free — Relic Guide</title>
@@ -27,103 +27,103 @@ SOFTWARE.
  -->
 </head>
 <body>
-<header><div><h1>✦ Team Organizer 11.0 Free</h1><p>HSR • free online builds • optional local AI.</p><span id="aiHeaderStatus" class="ai-connection" role="status">Free builds ready</span></div><div class="header-actions"><label for="profileSelect" style="margin:0">Profile</label><select id="profileSelect" aria-label="Active profile"></select><button id="settingsToggle" class="ghost" aria-expanded="false" aria-controls="settingsPanel">⚙ Appearance and profiles</button></div></header>
+<header><div><h1>✦ Team Organizer 11.0 Free</h1><p>HSR • darmowe buildy online • opcjonalne AI lokalne.</p><span id="aiHeaderStatus" class="ai-connection" role="status">Darmowe buildy gotowe</span></div><div class="header-actions"><label for="profileSelect" style="margin:0">Profil</label><select id="profileSelect" aria-label="Aktywny profil"></select><button id="settingsToggle" class="ghost" aria-expanded="false" aria-controls="settingsPanel">⚙ Wygląd i profile</button></div></header>
 <main>
 <section class="panel" id="settingsPanel" hidden>
- <div class="settings-top"><h2>Appearance and profiles</h2><button class="ghost" id="closeSettings">Close</button></div>
+ <div class="settings-top"><h2>Wygląd i profile</h2><button class="ghost" id="closeSettings">Zamknij</button></div>
  <div class="settings-grid">
   <div class="settings-group">
-   <h3>Theme</h3>
-   <div class="mode-switch"><button id="darkMode" aria-pressed="true">☾ Dark</button><button id="lightMode" aria-pressed="false">☀ Light</button></div>
-   <label for="colorRole">What would you like to color?</label><select id="colorRole"><option value="background">Page background</option><option value="cards">Cards — color 1</option><option value="cardEnd">Cards — color 2</option></select>
- <div class="gradient-controls"><label><input id="gradientToggle" type="checkbox" checked> Card gradient</label><label for="gradientAngle">Angle <span id="gradientAngleLabel"></span></label><input id="gradientAngle" type="range" min="0" max="360" value="140" style="flex:1;min-width:80px"></div>
- <div id="themeSample">Card gradient preview</div>
+   <h3>Motyw</h3>
+   <div class="mode-switch"><button id="darkMode" aria-pressed="true">☾ Ciemny</button><button id="lightMode" aria-pressed="false">☀ Jasny</button></div>
+   <label for="colorRole">Co chcesz pokolorować?</label><select id="colorRole"><option value="background">Tło całej strony</option><option value="cards">Kafelki — kolor 1</option><option value="cardEnd">Kafelki — kolor 2</option></select>
+ <div class="gradient-controls"><label><input id="gradientToggle" type="checkbox" checked> Gradient kafelków</label><label for="gradientAngle">Kąt <span id="gradientAngleLabel"></span></label><input id="gradientAngle" type="range" min="0" max="360" value="140" style="flex:1;min-width:80px"></div>
+ <div id="themeSample">Podgląd gradientu kafelków</div>
    <div class="wheel-layout" style="margin-top:16px">
-    <div id="colorWheel" class="wheel" tabindex="0" role="slider" aria-label="Color wheel — left and right adjust hue, up and down adjust saturation" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"><span id="wheelCursor" class="wheel-cursor"></span></div>
-    <div><label for="brightness">Brightness <span id="brightnessValue"></span></label><input id="brightness" type="range" min="0" max="100" step="1" value="100">
-     <label for="hexColor">HEX code</label><div class="color-line"><input id="nativeColor" type="color" value="#c5aaff" aria-label="System color picker"><input id="hexColor" type="text" maxlength="7" placeholder="#C5AAFF" spellcheck="false" autocomplete="off"></div>
-     <div class="toolbar"><button id="eyedropper" class="ghost" title="Pick a color from the screen">⌖ Eyedropper</button></div>
+    <div id="colorWheel" class="wheel" tabindex="0" role="slider" aria-label="Koło kolorów — strzałki w lewo i prawo zmieniają barwę, góra i dół nasycenie" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"><span id="wheelCursor" class="wheel-cursor"></span></div>
+    <div><label for="brightness">Jasność <span id="brightnessValue"></span></label><input id="brightness" type="range" min="0" max="100" step="1" value="100">
+     <label for="hexColor">Kod HEX</label><div class="color-line"><input id="nativeColor" type="color" value="#c5aaff" aria-label="Systemowa paleta kolorów"><input id="hexColor" type="text" maxlength="7" placeholder="#C5AAFF" spellcheck="false" autocomplete="off"></div>
+     <div class="toolbar"><button id="eyedropper" class="ghost" title="Pobierz kolor z ekranu">⌖ Pipeta</button></div>
     </div>
    </div>
-   <div class="swatches" id="swatches" aria-label="Preset colors"></div>
-   <div class="toolbar"><button id="captureScreen" class="ghost">Capture shared screen</button><label class="filebtn" style="display:inline-block;margin:0">Load image<input type="file" id="sampleImage" accept="image/*" class="hidden"></label></div>
-   <div id="pasteImage" class="paste-target" tabindex="0" role="button" aria-label="Paste an image or screenshot">Click here and paste an image (Ctrl+V / ⌘V), then click a pixel.</div><p id="eyedropperHelp" class="hint">The eyedropper uses the system tool when available. Otherwise, paste a screenshot or load an image. Images are not uploaded.</p>
-   <canvas id="sampleCanvas" hidden aria-label="Click the image to pick a color"></canvas>
-   <p class="hint" id="sampleHint" hidden>Click a pixel in the image.</p>
-   <p class="hint">The background uses the exact HEX color. Cards have a separate gradient; a subtle contrast overlay may improve readability.</p>
-   <button id="resetTheme" class="ghost">Restore default theme</button>
+   <div class="swatches" id="swatches" aria-label="Gotowe kolory"></div>
+   <div class="toolbar"><button id="captureScreen" class="ghost">Zrzut ekranu z udostępniania</button><label class="filebtn" style="display:inline-block;margin:0">Wczytaj zdjęcie<input type="file" id="sampleImage" accept="image/*" class="hidden"></label></div>
+   <div id="pasteImage" class="paste-target" tabindex="0" role="button" aria-label="Wklej zdjęcie lub zrzut ekranu">Kliknij tutaj i wklej obraz (Ctrl+V / ⌘V), a potem kliknij wybrany piksel.</div><p id="eyedropperHelp" class="hint">Pipeta używa narzędzia systemowego, jeśli jest dostępne. W innym przypadku wklej zrzut lub wczytaj zdjęcie. Obrazy nie są wysyłane do internetu.</p>
+   <canvas id="sampleCanvas" hidden aria-label="Kliknij zdjęcie, żeby pobrać kolor"></canvas>
+   <p class="hint" id="sampleHint" hidden>Kliknij wybrany piksel zdjęcia.</p>
+   <p class="hint">Tło używa dokładnie wybranego HEX. Kafelki mają niezależny gradient; przy skrajnie różnych kolorach delikatna warstwa kontrastu może poprawić czytelność tekstu.</p>
+   <button id="resetTheme" class="ghost">Przywróć domyślny motyw</button>
   </div>
   <div class="settings-group">
-   <h3>Your profiles</h3>
-   <label for="profileName">Active profile name</label><div class="color-line"><input id="profileName" maxlength="60" placeholder="Profilee name"><button id="renameProfilee" class="ghost">Rename</button></div>
+   <h3>Twoje profile</h3>
+   <label for="profileName">Nazwa aktywnego profilu</label><div class="color-line"><input id="profileName" maxlength="60" placeholder="Nazwa profilu"><button id="renameProfile" class="ghost">Zmień</button></div>
    <p class="hint" id="profileSummary"></p>
-   <div class="toolbar"><button id="newProfilee" class="primary">＋ New profile</button><button id="duplicateProfilee" class="ghost">Duplicate profile</button><button id="deleteProfilee" class="danger">Delete profile</button></div>
-   <p class="hint">Each profile has its own teams and appearance. Changes are saved automatically in this browser.</p>
-   <div class="toolbar"><button id="exportAll" class="ghost">Export all profiles</button><label class="filebtn" style="margin:0">Import profile / backup<input type="file" id="importProfilees" accept=".json,application/json" class="hidden"></label></div>
-   <p class="hint">JSON backups transfer data between browsers and devices. No account or server is required.</p>
+   <div class="toolbar"><button id="newProfile" class="primary">＋ Nowy profil</button><button id="duplicateProfile" class="ghost">Duplikuj profil</button><button id="deleteProfile" class="danger">Usuń profil</button></div>
+   <p class="hint">Każdy profil ma własne teamy i wygląd. Zmiany zapisują się automatycznie w tej przeglądarce.</p>
+   <div class="toolbar"><button id="exportAll" class="ghost">Eksportuj wszystkie profile</button><label class="filebtn" style="margin:0">Wczytaj profil / kopię<input type="file" id="importProfiles" accept=".json,application/json" class="hidden"></label></div>
+   <p class="hint">Kopie JSON przenoszą dane między przeglądarkami i urządzeniami. Nie potrzebujesz konta ani serwera.</p>
   </div>
  </div><div id="settingsStatus" class="hint" role="status"></div>
 </section>
 <section class="panel" id="quickTeam">
- <h2>＋ Create a team from characters</h2>
- <p class="hint">Enter a character name and select it from the list. The app checks Fribbels and uses verified guides for known teams; optional AI can help with missing data. Personal notes are saved separately. With Ellen and Astra, typing Robin means Summeretto; you can still explicitly select regular Robin.</p>
+ <h2>＋ Stwórz team z postaci</h2>
+ <p class="hint">Wpisz nazwę postaci w grze i wybierz ją z listy. Aplikacja sprawdzi Fribbels i użyje zweryfikowanych poradników dla znanych składów; przy brakujących danych możesz poprosić AI o pomoc. Wpisz dowolne własne notatki — zostaną zapisane osobno. Przy Ellen i Astrze sama wpisana nazwa „Robin” oznacza Summeretto; nadal możesz jawnie wybrać zwykłą Robin z listy.</p>
  <div class="quick-grid">
-  <div class="quick-slot"><label for="quick1">Slot 1 · leader</label><input id="quick1" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="quickResults1" autocomplete="off" placeholder="Search by name…"><div id="quickResults1" class="quick-results" role="listbox" aria-label="Matching characters" hidden></div></div>
-  <div class="quick-slot"><label for="quick2">Slot 2</label><input id="quick2" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="quickResults2" autocomplete="off" placeholder="Search by name…"><div id="quickResults2" class="quick-results" role="listbox" aria-label="Matching characters" hidden></div></div>
-  <div class="quick-slot"><label for="quick3">Slot 3</label><input id="quick3" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="quickResults3" autocomplete="off" placeholder="Search by name…"><div id="quickResults3" class="quick-results" role="listbox" aria-label="Matching characters" hidden></div></div>
-  <div class="quick-slot"><label for="quick4">Slot 4</label><input id="quick4" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="quickResults4" autocomplete="off" placeholder="Search by name…"><div id="quickResults4" class="quick-results" role="listbox" aria-label="Matching characters" hidden></div></div>
+  <div class="quick-slot"><label for="quick1">Slot 1 · lider</label><input id="quick1" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="quickResults1" autocomplete="off" placeholder="Szukaj po nazwie…"><div id="quickResults1" class="quick-results" role="listbox" aria-label="Pasujące postacie" hidden></div></div>
+  <div class="quick-slot"><label for="quick2">Slot 2</label><input id="quick2" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="quickResults2" autocomplete="off" placeholder="Szukaj po nazwie…"><div id="quickResults2" class="quick-results" role="listbox" aria-label="Pasujące postacie" hidden></div></div>
+  <div class="quick-slot"><label for="quick3">Slot 3</label><input id="quick3" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="quickResults3" autocomplete="off" placeholder="Szukaj po nazwie…"><div id="quickResults3" class="quick-results" role="listbox" aria-label="Pasujące postacie" hidden></div></div>
+  <div class="quick-slot"><label for="quick4">Slot 4</label><input id="quick4" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="quickResults4" autocomplete="off" placeholder="Szukaj po nazwie…"><div id="quickResults4" class="quick-results" role="listbox" aria-label="Pasujące postacie" hidden></div></div>
  </div>
- <div class="row"><div><label for="quickName">Team name (optional)</label><input id="quickName" placeholder="Named after the leader"></div><div><label for="quickNotes">Personal notes (optional)</label><textarea class="quick-note" id="quickNotes" placeholder="Rotation, farming plan, personal goals…"></textarea></div></div>
- <div class="toolbar"><button id="quickSave" class="primary">Create team and fetch builds</button><button id="refreshCatalog" class="ghost">Refresh character list</button></div>
+ <div class="row"><div><label for="quickName">Nazwa teamu (opcjonalna)</label><input id="quickName" placeholder="Nazwa od lidera"></div><div><label for="quickNotes">Własne notatki (opcjonalne)</label><textarea class="quick-note" id="quickNotes" placeholder="Rotacja, plan farmienia, własne cele…"></textarea></div></div>
+ <div class="toolbar"><button id="quickSave" class="primary">Stwórz team i pobierz buildy</button><button id="refreshCatalog" class="ghost">Odśwież listę postaci</button></div>
  <div class="quick-status" id="catalogStatus" role="status"></div><div class="quick-status" id="onlineStatus" role="status"></div>
- <div class="source-credit">Source: <a href="https://github.com/fribbels/hsr-optimizer" target="_blank" rel="noopener noreferrer">Fribbels HSR Optimizer</a> (MIT license). Relic scoring configurations are not an account simulation. Guides from Icy Veins/HoyoBuild are also included for Ellen, Astra, Robin Summeretto and Huohuo (4.8, checked December 24, 2026). <a href="https://www.hoyolab.com/article/47911800" target="_blank" rel="noopener noreferrer">Official version 4.8 information ↗</a>.</div>
+ <div class="source-credit">Źródło: <a href="https://github.com/fribbels/hsr-optimizer" target="_blank" rel="noopener noreferrer">Fribbels HSR Optimizer</a> (licencja MIT). Konfiguracje ocen reliców to nie symulacja twojego konta. Dla Ellen, Astry, Robin Summeretto i Huohuo uwzględniono także poradniki Icy Veins/HoyoBuild (4.8, sprawdzone 24.12.2026). <a href="https://www.hoyolab.com/article/47911800" target="_blank" rel="noopener noreferrer">Oficjalne informacje o wersji 4.8 ↗</a>.</div>
 </section>
 <section class="panel">
-<h2>＋ Add or update your own build notes</h2>
-<div class="row"><div><label for="teamName">Team name (optional)</label><input id="teamName" placeholder="e.g. Ellen Team — leave blank to name automatically"></div><div><label for="teamTag">Description (optional)</label><input id="teamTag" placeholder="e.g. Team 1 • main lineup"></div></div>
-<label for="paste">Paste build notes</label>
-<textarea id="paste" placeholder="SLOT 1: ELLEN (Main DPS)&#10;- Light Cone: ...&#10;&#10;SLOT 2: ASTRA YAO&#10;..."></textarea>
-<div class="toolbar"><button class="primary" id="save">Parse and save team</button><button class="ghost" id="clear">Clear fields</button></div>
-<p class="hint">Paste build notes with SLOT headings. A relic cheat sheet appears automatically and is available on each character card after saving.</p><div id="status" class="hint" role="status"></div><div id="buildPreview" hidden></div>
+<h2>＋ Dodaj lub zaktualizuj własny opis</h2>
+<div class="row"><div><label for="teamName">Nazwa teamu (może zostać pusta)</label><input id="teamName" placeholder="np. Ellen Team — zostaw puste, aby nazwała się sama"></div><div><label for="teamTag">Opis (opcjonalnie)</label><input id="teamTag" placeholder="np. Team 1 • główny skład"></div></div>
+<label for="paste">Wklej notatkę z buildami</label>
+<textarea id="paste" placeholder="SLOT 1: ELLEN (Główny DPS)&#10;- Light Cone: ...&#10;&#10;SLOT 2: ASTRA YAO&#10;..."></textarea>
+<div class="toolbar"><button class="primary" id="save">Rozpoznaj i zapisz team</button><button class="ghost" id="clear">Wyczyść pola</button></div>
+<p class="hint">Wklej opis buildu z nagłówkami SLOT. Ściąga reliców pojawi się automatycznie, a po zapisaniu będzie dostępna na karcie każdej postaci.</p><div id="status" class="hint" role="status"></div><div id="buildPreview" hidden></div>
 </section>
 <section class="panel">
-<div class="row" style="align-items:end"><div><h2 style="margin:0">Your saved teams</h2><small id="count">0 teams</small></div><div class="search"><label for="filter">Search teams or characters</label><input id="filter" placeholder="e.g. Robin, Ellen..."></div></div>
-<div class="toolbar"><button class="ghost" id="export">Export active profile</button><label class="filebtn" style="display:inline-flex;align-items:center;margin:0">Import JSON<input id="import" type="file" accept=".json,application/json" class="hidden"></label></div>
+<div class="row" style="align-items:end"><div><h2 style="margin:0">Twoje zapisane teamy</h2><small id="count">0 teamów</small></div><div class="search"><label for="filter">Szukaj teamu lub postaci</label><input id="filter" placeholder="np. Robin, Ellen..."></div></div>
+<div class="toolbar"><button class="ghost" id="export">Eksportuj aktywny profil</button><label class="filebtn" style="display:inline-flex;align-items:center;margin:0">Importuj JSON<input id="import" type="file" accept=".json,application/json" class="hidden"></label></div>
 </section>
 
 <section class="panel" id="comparePanel">
- <h2>HoYoLAB — compare current relics</h2>
- <div class="toolbar" style="margin-top:0"><a class="filebtn linkbutton" href="https://act.hoyolab.com/app/community-game-records-sea/rpg/index.html?bbs_presentation_style=fullscreen&amp;gid=6#/hsr" target="_blank" rel="noopener noreferrer">Open Battle Records ↗</a></div>
- <p class="hint">Open detailed Character Stats and Relic Stats on HoYoLAB. Copy the text (Ctrl+A / Ctrl+C or selected sections) and paste below. The app reads values, upgrade counts and all slots. Add the target build as usual.</p>
- <label for="compareCharacter">Compare with build</label><select id="compareCharacter"><option value="">Add a team or paste data first</option></select>
- <label for="hoyoPaste">Text copied from HoYoLAB</label><textarea id="hoyoPaste" placeholder="My Characters&#10;Trailblazer&#10;Lv. 80&#10;Character Stats&#10;...&#10;Relic Stats&#10;Head&#10;+15&#10;HP 705&#10;..."></textarea>
- <div class="toolbar"><button id="saveHoyo" class="primary">Save current character data</button><button id="clearHoyo" class="ghost">Clear pasted text</button><button id="removeGear" class="danger">Delete saved current data</button></div>
+ <h2>HoYoLAB — porównaj aktualne relicy</h2>
+ <div class="toolbar" style="margin-top:0"><a class="filebtn linkbutton" href="https://act.hoyolab.com/app/community-game-records-sea/rpg/index.html?bbs_presentation_style=fullscreen&amp;gid=6#/hsr" target="_blank" rel="noopener noreferrer">Otwórz Battle Records ↗</a></div>
+ <p class="hint">Na HoYoLAB otwórz szczegółowe Character Stats i Relic Stats postaci. Zaznacz tekst (Ctrl+A / Ctrl+C lub wybrane sekcje) i wklej poniżej. Aplikacja odczyta wartości, liczbę ulepszeń i wszystkie sloty. Docelowy build dodajesz tak jak dotychczas.</p>
+ <label for="compareCharacter">Porównaj z buildem</label><select id="compareCharacter"><option value="">Najpierw dodaj team lub wklej dane</option></select>
+ <label for="hoyoPaste">Tekst skopiowany z HoYoLAB</label><textarea id="hoyoPaste" placeholder="My Characters&#10;Trailblazer&#10;Lv. 80&#10;Character Stats&#10;...&#10;Relic Stats&#10;Head&#10;+15&#10;HP 705&#10;..."></textarea>
+ <div class="toolbar"><button id="saveHoyo" class="primary">Zapisz aktualne dane postaci</button><button id="clearHoyo" class="ghost">Wyczyść wklejony tekst</button><button id="removeGear" class="danger">Usuń zapisane dane aktualne</button></div>
  <p class="hint" id="hoyoStatus" role="status"></p><div id="hoyoResult" class="compare-result" aria-live="polite"></div>
- <p class="hint">Import is local and requires no account login in the app. Ratings use your priorities and pasted values; recommendations do not account for every buff, set bonus or combat simulation.</p>
+ <p class="hint">Import jest lokalny, bez logowania do konta przez aplikację. Ocena jest oparta na Twoich priorytetach i wklejonych wartościach — rekomendacje nie uwzględniają wszystkich buffów, set bonusów ani symulacji walki.</p>
 </section>
 <div id="teams"></div>
-<p class="credits">Portraits are loaded from public sources or optional local files. <a href="https://hsr.hoyoverse.com/character" target="_blank" rel="noopener">Official gallery HSR</a> · <a href="https://zenless.hoyoverse.com/en-us/character" target="_blank" rel="noopener">Official gallery ZZZ</a></p>
+<p class="credits">Portrety są ładowane z publicznych źródeł lub opcjonalnych plików lokalnych. <a href="https://hsr.hoyoverse.com/character" target="_blank" rel="noopener">Oficjalna galeria HSR</a> · <a href="https://zenless.hoyoverse.com/en-us/character" target="_blank" rel="noopener">Oficjalna galeria ZZZ</a></p>
 </main><dialog id="aiAssist" class="ai-dialog" aria-labelledby="aiTitle">
-<h2 id="aiTitle">Free team analysis</h2>
-<p class="hint" id="aiHelp">Fetch builds from public sources and apply them to your team.</p>
+<h2 id="aiTitle">Darmowa analiza składu</h2>
+<p class="hint" id="aiHelp">Pobierz buildy z publicznych źródeł i ustaw je dla składu.</p>
 <div class="ai-live-panel">
-<h3 class="free-heading">Builds and farming priorities</h3>
-<p class="hint">Fribbels and available guide recommendations. No key, account or paid AI generation required.</p>
-<div class="toolbar"><button class="primary" id="freeRun" type="button">Fetch and apply free builds</button><button class="ghost" id="aiClose" type="button">Close</button></div>
+<h3 class="free-heading">Buildy i priorytety farmienia</h3>
+<p class="hint">Fribbels i dostępne rekomendacje poradnikowe. Bez klucza, bez konta, bez generowania przez płatne AI.</p>
+<div class="toolbar"><button class="primary" id="freeRun" type="button">Pobierz i zastosuj darmowe buildy</button><button class="ghost" id="aiClose" type="button">Zamknij</button></div>
 <div id="freeResult" class="free-result" aria-live="polite"></div>
 <div class="hint ai-result-status" id="aiStatus" role="status" aria-live="polite"></div>
-<details class="ai-key-panel" id="localAiPanel"><summary>Optional: customize with local AI (Ollama)</summary>
-<div class="ai-connection-row"><span id="aiConnectionStatus" class="ai-connection" role="status">Local AI optional</span><button class="ghost" id="aiReconnect" type="button">Check Ollama</button></div>
-<p class="hint">Free builds do not require this. For additional AI analysis, install <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer" class="source-action">Ollama ↗</a> and download a local model, e.g. <code>ollama pull qwen2.5:7b</code>. Enable local-only mode (OLLAMA_NO_CLOUD=1). Requires disk space and RAM/VRAM.</p>
-<label for="aiModel">Installed model</label><select id="aiModel" disabled aria-describedby="aiModelNote"><option value="">No local model</option></select><p class="hint ai-model-note" id="aiModelNote" role="status"></p>
-<label for="aiExtra">Additional requirements for local AI (optional)</label><textarea id="aiExtra" placeholder="e.g. 4★ Light Cones only, E0, I own The Moles Welcome You S3" rows="2"></textarea>
-<button class="primary" id="aiRun" type="button" disabled>Customize builds with local AI</button>
-<p class="hint">The model analyzes source data fetched by Organizer; it does not browse the internet itself. No paid API. Unconfirmed options require manual verification.</p>
+<details class="ai-key-panel" id="localAiPanel"><summary>Opcjonalnie: dopasuj z lokalnym AI (Ollama)</summary>
+<div class="ai-connection-row"><span id="aiConnectionStatus" class="ai-connection" role="status">Lokalne AI opcjonalne</span><button class="ghost" id="aiReconnect" type="button">Sprawdź Ollama</button></div>
+<p class="hint">Nie potrzebujesz tego do darmowych buildów. Jeśli chcesz dodatkowej analizy AI, zainstaluj <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer" class="source-action">Ollama ↗</a> i pobierz lokalny model, np. <code>ollama pull qwen2.5:7b</code>. Włącz tryb tylko lokalny (OLLAMA_NO_CLOUD=1). Wymaga miejsca na dysku i RAM/VRAM.</p>
+<label for="aiModel">Zainstalowany model</label><select id="aiModel" disabled aria-describedby="aiModelNote"><option value="">Brak lokalnego modelu</option></select><p class="hint ai-model-note" id="aiModelNote" role="status"></p>
+<label for="aiExtra">Dodatkowe wymagania dla lokalnego AI (opcjonalne)</label><textarea id="aiExtra" placeholder="np. tylko 4★ Light Cones, E0, mam The Moles Welcome You S3" rows="2"></textarea>
+<button class="primary" id="aiRun" type="button" disabled>Dopasuj buildy z lokalnym AI</button>
+<p class="hint">Model analizuje dane źródłowe pobrane przez Organizer, nie przeszukuje internetu samodzielnie. Brak płatnego API. Niepotwierdzone opcje wymagają ręcznej weryfikacji.</p>
 </details>
-<div id="aiProgress" class="ai-progress" hidden><span class="ai-spinner" aria-hidden="true"></span><span id="aiProgressLabel">Fetching recommendations…</span></div>
+<div id="aiProgress" class="ai-progress" hidden><span class="ai-spinner" aria-hidden="true"></span><span id="aiProgressLabel">Pobieram rekomendacje…</span></div>
 <div id="aiReturnedSources" class="ai-live-sources" hidden></div></div>
-<details class="ai-advanced" id="aiAdvanced"><summary>Optional: manually import your own build</summary><label for="aiQuery">Prompt</label><textarea id="aiQuery" spellcheck="false"></textarea><div class="toolbar"><button class="ghost" id="aiCopy" type="button">Copy prompt</button></div></details>
-<details class="ai-advanced ai-import" id="aiResponsePanel"><summary>Response and manual editing</summary><label for="aiResponse">AI recommendation text</label><textarea id="aiResponse" spellcheck="false" placeholder="SLOT 1: ..."></textarea><div class="toolbar"><button class="ghost" id="aiApply" type="button">Apply response manually</button></div><p class="hint">AI recommendations are saved separately; personal notes, HoYoLAB relics and previous online builds remain unchanged.</p></details>
+<details class="ai-advanced" id="aiAdvanced"><summary>Opcjonalnie: ręczny import własnego buildu</summary><label for="aiQuery">Zapytanie</label><textarea id="aiQuery" spellcheck="false"></textarea><div class="toolbar"><button class="ghost" id="aiCopy" type="button">Kopiuj zapytanie</button></div></details>
+<details class="ai-advanced ai-import" id="aiResponsePanel"><summary>Odpowiedź i ręczna korekta</summary><label for="aiResponse">Tekst rekomendacji AI</label><textarea id="aiResponse" spellcheck="false" placeholder="SLOT 1: ..."></textarea><div class="toolbar"><button class="ghost" id="aiApply" type="button">Zastosuj odpowiedź ręcznie</button></div><p class="hint">Rekomendacje AI zapisują się osobno; własna notatka, relicy HoYoLAB i wcześniejszy build online pozostają bez zmian.</p></details>
 </dialog>
 <script src="data.js"></script>
 <script src="app.js"></script></body></html>

@@ -1,0 +1,21 @@
+# Secrets and user data
+.env
+.env.*
+*.key
+*secret*.json
+hsr-profile*.json
+hsr-profiles*.json
+*.log
+
+# Local runtime and development cache
+.runtime/
+runtime/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+Thumbs.db
+
+# Personal portraits must not be published inadvertently
+portraits/*
+!portraits/README.md

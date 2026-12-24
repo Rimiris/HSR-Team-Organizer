@@ -1,17 +1,24 @@
-# Contributing
+# Jak rozwijać projekt / Contributing
 
-1. Extract the project or clone your repository.
-2. Make changes in the appropriate file:
-   - `index.html` — structure and UI elements;
-   - `styles.css` — themes, layout and colors;
-   - `data.js` — character catalog, aliases, cached recommendations and sources;
-   - `app.js` — filtering, profiles, HoYoLAB parser, build selection and validation, AI UI;
-   - `server.py` — local server and optional Ollama integration;
-   - `start_windows.ps1` — Windows Python bootstrap.
-3. Run locally using `START_WINDOWS.bat` or `python3 server.py --offline`.
-4. Run `python test_server.py` and manually test the affected feature.
-5. Open a pull request describing the change and reproduction steps. Do not include API keys, private profiles, HoYoLAB exports or third-party artwork without permission.
+1. Rozpakuj projekt lub sklonuj swoje repozytorium.
+2. Wprowadź zmiany w odpowiednim pliku:
+   - `index.html` — struktura i elementy UI;
+   - `styles.css` — motywy, layout, kolory;
+   - `data.js` — katalog postaci, aliasy, kopie rekomendacji i źródła;
+   - `app.js` — filtrowanie, profile, parser HoYoLAB, wybór i walidacja buildów, UI AI;
+   - `server.py` — lokalny serwer i opcjonalna integracja Ollama;
+   - `start_windows.ps1` — bootstrap Pythona dla Windows.
+3. Uruchom aplikację lokalnie z `START_WINDOWS.bat` lub `python3 server.py --offline`.
+4. Przejdź `python test_server.py` i wykonaj ręczny test bieżącej funkcji.
+5. Otwórz pull request z opisem zmiany i krokami odtworzenia. Nie dodawaj kluczy
+   API, prywatnych profili, zrzutów HoYoLAB ani cudzych grafik bez zgody.
 
-No frameworks, JS compiler or external Python libraries are required. Refresh the browser to test frontend changes. The launcher reads the official manifest over HTTPS, selects a compatible stable release and verifies its SHA-256 before extraction. Check allowed version families and the fallback manifest when updating. Never remove checksum verification for convenience.
+Nie ma obowiązkowych frameworków, kompilatora JS ani zewnętrznych bibliotek
+Pythona. Zmiany w frontendzie można sprawdzić przez odświeżenie przeglądarki.
+Launcher odczytuje oficjalny manifest przez HTTPS, wybiera wyłącznie
+zgodne stabilne wydanie i sprawdza jego SHA-256 przed rozpakowaniem.
+Sprawdź dozwolone rodziny wersji i manifest awaryjny przy aktualizacji.
+Nigdy nie usuwaj kontroli sumy dla wygody.
 
-Project code is MIT-licensed (LICENSE). Third-party sources are documented in THIRD_PARTY_NOTICES.md.
+Kod projektu jest dostępny na MIT (LICENSE). Źródła osób trzecich są opisane
+w THIRD_PARTY_NOTICES.md.

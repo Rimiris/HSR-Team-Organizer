@@ -1,4 +1,4 @@
-# Third-party notices
+# Third-party notices / Źródła i prawa osób trzecich
 
 The project's original code and documentation are offered under the MIT license
 in LICENSE. That license does not grant rights to third-party game assets,

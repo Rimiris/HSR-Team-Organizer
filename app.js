@@ -7,8 +7,8 @@ const PROFILE_KEY='hsr-team-organizer-profiles-v1';
 const DEFAULT_PALETTES={dark:{background:'#10121a',cards:'#1a1e2b',cardEnd:'#242a3b',gradient:true,angle:140},light:{background:'#f3eef9',cards:'#ffffff',cardEnd:'#e5dcf6',gradient:true,angle:140}};
 const DEFAULT_THEME={mode:'dark',dark:{...DEFAULT_PALETTES.dark},light:{...DEFAULT_PALETTES.light}};
 
-let profileState=loadProfilees(),teams=activeProfilee().teams;
-function persist(){activeProfilee().teams=teams;storeProfilees();render();refreshProfileeSummary();showHoyo()}
+let profileState=loadProfiles(),teams=activeProfile().teams;
+function persist(){activeProfile().teams=teams;storeProfiles();render();refreshProfileSummary();showHoyo()}
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function norm(s){return String(s||'').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[•★]/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
@@ -42,10 +42,10 @@ function teamMeta(t){
 function status(s){document.getElementById('status').textContent=s}
 function save(){
  const raw=document.getElementById('paste').value.trim(),tag=document.getElementById('teamTag').value.trim();
- if(!raw){status('Paste team notes.');return}
+ if(!raw){status('Wklej notatkę z teamem.');return}
  const parsed=parse(raw),first=parsed.characters[0],typed=document.getElementById('teamName').value.trim();
- if(!parsed.characters.length){if(extractPlan(raw).hasData){const label=typed||'Pasted build';parsed.characters.push({slot:1,name:label,text:raw,info:identify(label,raw)});}else parsed.sections.unshift({title:'Full notes',text:raw});}
- const name=typed||(first?first.info.name+' Team':parsed.characters.length?'Pasted build':'Nowy team');
+ if(!parsed.characters.length){if(extractPlan(raw).hasData){const label=typed||'Wklejony build';parsed.characters.push({slot:1,name:label,text:raw,info:identify(label,raw)});}else parsed.sections.unshift({title:'Pełna notatka',text:raw});}
+ const name=typed||(first?first.info.name+' Team':parsed.characters.length?'Wklejony build':'Nowy team');
  const idx=teams.findIndex(t=>t.name.toLocaleLowerCase()===name.toLocaleLowerCase());
  const item={id:idx>=0?teams[idx].id:Date.now(),name,tag,updated:new Date().toISOString(),...parsed};
  if(idx>=0){const prev=teams[idx];item.notes=prev.notes||'';for(const c of item.characters){const old=prev.characters.find(o=>norm(o.name)===norm(c.name)||o.onlineId&&o.onlineId===lookupRoster(c.name,c.text)?.id);if(old){c.online=old.online;c.onlineId=old.onlineId;c.aiText=old.aiText||'';c.aiDate=old.aiDate||'';c.aiSources=cleanAiSources(old.aiSources);c.aiMethod=old.aiMethod||'manual';c.aiModel=old.aiModel||'';c.planMode=extractPlan(c.text).hasData&&c.text!==old.text?'manual':old.planMode;}}if(teamSignature(prev)===teamSignature(item)){item.aiSections=prev.aiSections||[];item.aiSectionSources=cleanAiSources(prev.aiSectionSources)}teams[idx]=item;}else teams.unshift(item);
@@ -61,9 +61,9 @@ function render(){
  refreshCompareOptions();
  const q=norm(document.getElementById('filter').value),root=document.getElementById('teams');
  const shown=teams.filter(t=>norm(t.name+' '+t.tag+' '+(t.characters||[]).map(c=>c.name).join(' ')).includes(q));
- document.getElementById('count').textContent=teams.length+' teams • '+teams.reduce((n,t)=>n+(t.characters||[]).length,0)+' character entries';
- if(!shown.length){root.innerHTML='<div class="empty">'+(teams.length?'No search results.':'No teams yet. Paste your first build above! ✨')+'</div>';return}
- root.innerHTML=shown.map(t=>{const meta=teamMeta(t),lead=meta.lead;return `<article class="team"><div class="teamhead">${img(lead.img,lead.name,'teamavatar',lead.localImg)}<div class="teamtitle"><h2>${esc(t.name)}</h2><small>${esc(t.tag||'Automatically detected lineup')} • ${new Date(t.updated).toLocaleString('en-US')}</small><div class="pills">${meta.games.map(g=>`<span class="pill">${esc(g)}</span>`).join('')}${meta.main?`<span class="pill">Dominant Path: ${esc(meta.main)}</span>`:''}${meta.paths.map(p=>`<span class="pill">${esc(p)}</span>`).join('')}</div></div><div class="toolbar" style="margin:0"><button class="ghost" data-online-team="${t.id}">Refresh online builds</button><button class="primary" data-ai-team="${t.id}">Analyze entire team for free</button><button class="ghost" data-note-team="${t.id}">Team notes</button><button class="ghost" data-edit="${t.id}">Edit notes</button><button class="danger" data-delete="${t.id}">Delete</button></div></div><div class="teambody"><details class="note-detail manual-notes" data-team-note-panel="${t.id}" ${t.notes?'open':''}><summary>Personal team notes</summary><textarea data-team-note-value="${t.id}" aria-label="Team notes">${esc(t.notes||'')}</textarea><button class="ghost" data-save-team-note="${t.id}">Save team notes</button></details><div class="chars" style="margin-top:12px">${(t.characters||[]).map((c,ci)=>{const info=c.info||identify(c.name,c.text);return `<div class="char"><div class="charhead">${img(info.img,info.name,'portrait',info.localImg)}<div><h3>SLOT ${c.slot}: ${esc(info.variant||info.name)}</h3><div class="meta">${esc(info.game)} · ${esc(info.path)}</div></div></div>${onlineCard(t,c,ci)}${relicGuide(effectiveText(c))}${comparisonButton(t,c,ci)}<details class="note-detail manual-notes" data-note-panel="${esc(String(t.id)+':'+ci)}"><summary>Personal character notes</summary><textarea data-note-value="${esc(String(t.id)+':'+ci)}" aria-label="Personal character notes">${esc(c.text.replace(/^.*SLOT\s*\d+\s*:\s*.+\n?/i,''))}</textarea><button class="ghost" data-save-note="${esc(String(t.id)+':'+ci)}">Save character notes</button></details></div>`}).join('')||'<p class="hint">No recognized slots.</p>'}</div>${aiTeamSections(t)}${(t.sections||[]).map(s=>`<div class="section"><h3>${esc(s.title)}</h3><pre>${esc(s.text)}</pre></div>`).join('')}</div></article>`}).join('');
+ document.getElementById('count').textContent=teams.length+' teamów • '+teams.reduce((n,t)=>n+(t.characters||[]).length,0)+' wpisów postaci';
+ if(!shown.length){root.innerHTML='<div class="empty">'+(teams.length?'Brak wyników wyszukiwania.':'Nie masz jeszcze teamów. Wklej pierwszy build powyżej! ✨')+'</div>';return}
+ root.innerHTML=shown.map(t=>{const meta=teamMeta(t),lead=meta.lead;return `<article class="team"><div class="teamhead">${img(lead.img,lead.name,'teamavatar',lead.localImg)}<div class="teamtitle"><h2>${esc(t.name)}</h2><small>${esc(t.tag||'Automatycznie rozpoznany skład')} • ${new Date(t.updated).toLocaleString('pl-PL')}</small><div class="pills">${meta.games.map(g=>`<span class="pill">${esc(g)}</span>`).join('')}${meta.main?`<span class="pill">Dominująca Ścieżka: ${esc(meta.main)}</span>`:''}${meta.paths.map(p=>`<span class="pill">${esc(p)}</span>`).join('')}</div></div><div class="toolbar" style="margin:0"><button class="ghost" data-online-team="${t.id}">Odśwież buildy online</button><button class="primary" data-ai-team="${t.id}">Analizuj cały team za darmo</button><button class="ghost" data-note-team="${t.id}">Notatki teamu</button><button class="ghost" data-edit="${t.id}">Edytuj opis</button><button class="danger" data-delete="${t.id}">Usuń</button></div></div><div class="teambody"><details class="note-detail manual-notes" data-team-note-panel="${t.id}" ${t.notes?'open':''}><summary>Własne notatki teamu</summary><textarea data-team-note-value="${t.id}" aria-label="Notatki teamu">${esc(t.notes||'')}</textarea><button class="ghost" data-save-team-note="${t.id}">Zapisz notatki teamu</button></details><div class="chars" style="margin-top:12px">${(t.characters||[]).map((c,ci)=>{const info=c.info||identify(c.name,c.text);return `<div class="char"><div class="charhead">${img(info.img,info.name,'portrait',info.localImg)}<div><h3>SLOT ${c.slot}: ${esc(info.variant||info.name)}</h3><div class="meta">${esc(info.game)} · ${esc(info.path)}</div></div></div>${onlineCard(t,c,ci)}${relicGuide(effectiveText(c))}${comparisonButton(t,c,ci)}<details class="note-detail manual-notes" data-note-panel="${esc(String(t.id)+':'+ci)}"><summary>Własna notatka postaci</summary><textarea data-note-value="${esc(String(t.id)+':'+ci)}" aria-label="Własna notatka postaci">${esc(c.text.replace(/^.*SLOT\s*\d+\s*:\s*.+\n?/i,''))}</textarea><button class="ghost" data-save-note="${esc(String(t.id)+':'+ci)}">Zapisz notatkę postaci</button></details></div>`}).join('')||'<p class="hint">Brak rozpoznanych slotów.</p>'}</div>${aiTeamSections(t)}${(t.sections||[]).map(s=>`<div class="section"><h3>${esc(s.title)}</h3><pre>${esc(s.text)}</pre></div>`).join('')}</div></article>`}).join('');
  root.querySelectorAll('[data-online-team]').forEach(b=>b.onclick=()=>refreshTeamOnline(b.dataset.onlineTeam));
  root.querySelectorAll('[data-online-char]').forEach(b=>b.onclick=()=>{const x=findTeamChar(b.dataset.onlineChar);if(x)refreshTeamOnline(x.team.id,x.index)});
  root.querySelectorAll('[data-summer]').forEach(b=>b.onclick=()=>{const x=findTeamChar(b.dataset.summer);if(x&&swapToSummer(x.team,x.c))refreshTeamOnline(x.team.id,x.index)});
@@ -82,9 +82,9 @@ function render(){
 document.getElementById('save').onclick=save;
 document.getElementById('clear').onclick=()=>{['teamName','teamTag','paste'].forEach(id=>document.getElementById(id).value='');status('');updatePreview()};
 document.getElementById('filter').oninput=render;
-document.getElementById('export').onclick=()=>downloadJSON({app:'HSR Team Organizer',version:4,profile:compactProfilee(activeProfilee()),teams:compactTeams(teams)},'hsr-profile.json');
+document.getElementById('export').onclick=()=>downloadJSON({app:'HSR Team Organizer',version:4,profile:compactProfile(activeProfile()),teams:compactTeams(teams)},'hsr-profile.json');
 document.getElementById('import').onchange=importBackup;
-teams=rehydrate(teams);activeProfilee().teams=teams;
+teams=rehydrate(teams);activeProfile().teams=teams;
 
 // Relic guide: extract the user-provided plan; never invent missing recommendations.
 const PIECES=[
@@ -168,48 +168,48 @@ function extractPlan(raw){
 function relicGuide(raw){
  const plan=extractPlan(raw);
  if(!plan.hasData)return '<p class="hint">W opisie nie znaleziono statystyk reliców. Dodaj np. Body: CRIT Rate oraz Substaty: CRIT Rate > ATK%.</p>';
- return `<div class="relic-guide"><div class="guide-title">Relic farming cheat sheet</div>
- ${plan.parts.map(p=>`<div class="relic-piece"><div class="piece-label"><span>${esc(p.label)}</span>${p.derived?'<span>Fixed HSR main stat</span>':''}</div>
+ return `<div class="relic-guide"><div class="guide-title">Ściąga do farmienia reliców</div>
+ ${plan.parts.map(p=>`<div class="relic-piece"><div class="piece-label"><span>${esc(p.label)}</span>${p.derived?'<span>stały main HSR</span>':''}</div>
  <div class="piece-main ${p.value?'':'piece-missing'}">${esc(p.display||'Nie podano w opisie')}</div>
- <div class="piece-sub"><b>Look for:</b> ${p.subs.length?esc(p.subs.join(' → ')):p.hasPriority?'No remaining priorities':'No substats specified'}${p.alternative?' <small>(exclude selected main stat)</small>':''}</div></div>`).join('')}
+ <div class="piece-sub"><b>Poluj na:</b> ${p.subs.length?esc(p.subs.join(' → ')):p.hasPriority?'Brak pozostałych priorytetów':'Nie podano substatów'}${p.alternative?' <small>(pomiń wybrany main stat)</small>':''}</div></div>`).join('')}
  ${plan.goalText?`<div class="guide-priority"><strong>Substaty i cele z opisu</strong><div class="guide-note">${esc(plan.goalText)}</div></div>`:''}
  </div>`;
 }
 function updatePreview(){
  const raw=document.getElementById('paste').value.trim(),preview=document.getElementById('buildPreview');
- const parsed=parse(raw),list=parsed.characters.length?parsed.characters:[{name:'Pasted build',text:raw}];
+ const parsed=parse(raw),list=parsed.characters.length?parsed.characters:[{name:'Wklejony build',text:raw}];
  const usable=raw&&list.some(c=>extractPlan(c.text).hasData);
  preview.hidden=!usable;
- preview.innerHTML=usable?`<details open><summary>Stat preview before saving</summary><div class="preview-grid">${list.map(c=>`<div class="char"><h3>${esc(c.name)}</h3>${relicGuide(c.text)}</div>`).join('')}</div></details>`:'';
+ preview.innerHTML=usable?`<details open><summary>Podgląd statystyk przed zapisaniem</summary><div class="preview-grid">${list.map(c=>`<div class="char"><h3>${esc(c.name)}</h3>${relicGuide(c.text)}</div>`).join('')}</div></details>`:'';
 }
 document.getElementById('paste').addEventListener('input',updatePreview);
 
-// Profilees and theme settings. All data remains in the browser unless exported.
+// Profiles and theme settings. All data remains in the browser unless exported.
 function validHex(x){let v=String(x||'').trim();if(/^#?[0-9a-f]{3}$/i.test(v))v='#'+v.replace('#','').split('').map(x=>x+x).join('');if(/^#?[0-9a-f]{6}$/i.test(v))return '#'+v.replace('#','').toLowerCase();return null}
 function cleanPalette(x,mode){const d=DEFAULT_PALETTES[mode];return {background:validHex(x?.background)||d.background,cards:validHex(x?.cards)||d.cards,cardEnd:validHex(x?.cardEnd)||d.cardEnd,gradient:x?.gradient!==false,angle:Number.isFinite(Number(x?.angle))?Math.max(0,Math.min(360,Number(x.angle))):d.angle}}
 function cleanTheme(x){const mode=x?.mode==='light'?'light':'dark';const t={mode,dark:cleanPalette(x?.dark,'dark'),light:cleanPalette(x?.light,'light')};if(x&&!x.dark&&!x.light){const legacy={...x};if(legacy.background==='#7253a7')delete legacy.background;if(legacy.cards==='#7864a5')delete legacy.cards;if(legacy.cards&&!legacy.cardEnd)legacy.cardEnd=legacy.cards;t[mode]=cleanPalette(legacy,mode)}return t}
-function palette(){const t=activeProfilee().theme;return t[t.mode]}
+function palette(){const t=activeProfile().theme;return t[t.mode]}
 function newID(){return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2)}
 function rehydrate(list){return (Array.isArray(list)?list:[]).filter(t=>t&&typeof t.name==='string').map((t,i)=>{const characters=Array.isArray(t.characters)?t.characters.filter(c=>c&&typeof c.name==='string').map((c,j)=>({slot:Number(c.slot)||j+1,name:c.name,text:String(c.text||''),header:String(c.header||c.name),info:identify(c.name,c.text||''),online:cleanOnline(c.online),onlineId:typeof c.onlineId==='string'?c.onlineId:'',aiText:typeof c.aiText==='string'?c.aiText.slice(0,60000):'',aiDate:typeof c.aiDate==='string'?c.aiDate:'',aiSources:cleanAiSources(c.aiSources),aiMethod:['api','local'].includes(c.aiMethod)?c.aiMethod:'manual',aiModel:typeof c.aiModel==='string'?c.aiModel.slice(0,100):'',planMode:c.planMode==='ai'&&c.aiText?'ai':c.planMode==='online'?'online':'manual'})):[];return {id:Number.isSafeInteger(Number(t.id))&&Number(t.id)>0?Number(t.id):Date.now()+i,name:t.name,tag:String(t.tag||''),notes:String(t.notes||''),raw:String(t.raw||''),updated:String(t.updated||new Date().toISOString()),characters,aiSectionSources:cleanAiSources(t.aiSectionSources),aiSections:(Array.isArray(t.aiSections)?t.aiSections:[]).filter(x=>x&&typeof x.title==='string').slice(0,5).map(x=>({title:x.title.slice(0,200),text:String(x.text||'').slice(0,40000)})),sections:(Array.isArray(t.sections)?t.sections:[]).filter(x=>x&&typeof x.title==='string').map(x=>({title:x.title,text:String(x.text||'')}))}})}
 function compactTeams(list){return list.map(t=>({...t,characters:(t.characters||[]).map(({info,...c})=>c)}))}
-function compactProfilee(p){return {id:p.id,name:p.name,theme:cleanTheme(p.theme),teams:compactTeams(p.teams),gear:cleanGear(p.gear)}}
-function loadProfilees(){
+function compactProfile(p){return {id:p.id,name:p.name,theme:cleanTheme(p.theme),teams:compactTeams(p.teams),gear:cleanGear(p.gear)}}
+function loadProfiles(){
  try{const x=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null');if(x&&Array.isArray(x.profiles)&&x.profiles.length){const profiles=x.profiles.filter(p=>p&&typeof p.name==='string').map(p=>({id:String(p.id||newID()),name:p.name,theme:cleanTheme(p.theme),teams:rehydrate(p.teams),gear:cleanGear(p.gear)}));if(profiles.length)return {active:profiles.some(p=>p.id===x.active)?x.active:profiles[0].id,profiles}}}catch{}
  let old=[];try{old=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{}
- const p={id:'default',name:'My profile',theme:cleanTheme(DEFAULT_THEME),teams:rehydrate(old),gear:{}};
+ const p={id:'default',name:'Mój profil',theme:cleanTheme(DEFAULT_THEME),teams:rehydrate(old),gear:{}};
  return {active:p.id,profiles:[p]}
 }
-function activeProfilee(){return profileState.profiles.find(p=>p.id===profileState.active)||profileState.profiles[0]}
-function storeProfilees(){
- try{localStorage.setItem(PROFILE_KEY,JSON.stringify({active:profileState.active,profiles:profileState.profiles.map(compactProfilee)}));return true}
+function activeProfile(){return profileState.profiles.find(p=>p.id===profileState.active)||profileState.profiles[0]}
+function storeProfiles(){
+ try{localStorage.setItem(PROFILE_KEY,JSON.stringify({active:profileState.active,profiles:profileState.profiles.map(compactProfile)}));return true}
  catch{setSettingsStatus('Nie udało się zapisać lokalnie. Wyeksportuj kopię JSON przed zamknięciem.');return false}
 }
 function setSettingsStatus(s){document.getElementById('settingsStatus').textContent=s}
-function refreshProfileeSummary(){const p=activeProfilee();document.getElementById('profileSummary').textContent=p.teams.length+' teams • local storage'}
-function refreshProfilees(){const select=document.getElementById('profileSelect');select.replaceChildren();for(const p of profileState.profiles){const option=document.createElement('option');option.value=p.id;option.textContent=p.name;select.append(option)}select.value=activeProfilee().id;document.getElementById('profileName').value=activeProfilee().name;document.getElementById('deleteProfilee').disabled=profileState.profiles.length===1;refreshProfileeSummary()}
-function switchProfilee(id){if(!profileState.profiles.some(p=>p.id===id))return;activeProfilee().teams=teams;profileState.active=id;teams=activeProfilee().teams;prepareProfileeGuides(activeProfilee());['teamName','teamTag','paste','filter','hoyoPaste','compareCharacter','quick1','quick2','quick3','quick4','quickName','quickNotes'].forEach(id=>document.getElementById(id).value='');status('');updatePreview();refreshProfilees();syncTheme();render();showHoyo();storeProfilees()}
+function refreshProfileSummary(){const p=activeProfile();document.getElementById('profileSummary').textContent=p.teams.length+' teamów • zapis lokalny'}
+function refreshProfiles(){const select=document.getElementById('profileSelect');select.replaceChildren();for(const p of profileState.profiles){const option=document.createElement('option');option.value=p.id;option.textContent=p.name;select.append(option)}select.value=activeProfile().id;document.getElementById('profileName').value=activeProfile().name;document.getElementById('deleteProfile').disabled=profileState.profiles.length===1;refreshProfileSummary()}
+function switchProfile(id){if(!profileState.profiles.some(p=>p.id===id))return;activeProfile().teams=teams;profileState.active=id;teams=activeProfile().teams;prepareProfileGuides(activeProfile());['teamName','teamTag','paste','filter','hoyoPaste','compareCharacter','quick1','quick2','quick3','quick4','quickName','quickNotes'].forEach(id=>document.getElementById(id).value='');status('');updatePreview();refreshProfiles();syncTheme();render();showHoyo();storeProfiles()}
 function askName(label,def){const name=prompt(label,def);return name?.trim().slice(0,60)||null}
-function addProfilee(copy){const p={id:newID(),name:askName('New profile name',copy?activeProfilee().name+' – copy':'New profile'),theme:cleanTheme(copy?activeProfilee().theme:DEFAULT_THEME),teams:copy?rehydrate(compactTeams(teams)):[],gear:copy?cleanGear(activeProfilee().gear):{}};if(!p.name)return;profileState.profiles.push(p);switchProfilee(p.id)}
+function addProfile(copy){const p={id:newID(),name:askName('Nazwa nowego profilu',copy?activeProfile().name+' – kopia':'Nowy profil'),theme:cleanTheme(copy?activeProfile().theme:DEFAULT_THEME),teams:copy?rehydrate(compactTeams(teams)):[],gear:copy?cleanGear(activeProfile().gear):{}};if(!p.name)return;profileState.profiles.push(p);switchProfile(p.id)}
 function downloadJSON(obj,name){const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 async function importBackup(e){
  const f=e.target.files[0];if(!f)return;
@@ -218,8 +218,8 @@ async function importBackup(e){
   const imported=Array.isArray(x.profiles)?x.profiles:x.profile?[x.profile]:null;
   if(imported){
    if(!imported.length||imported.some(p=>!p||typeof p.name!=='string'||!Array.isArray(p.teams)))throw Error();
-   const newProfilees=imported.map(p=>({id:newID(),name:p.name.slice(0,60)||'Importowany profil',theme:cleanTheme(p.theme),teams:rehydrate(p.teams),gear:cleanGear(p.gear)}));
-   profileState.profiles.push(...newProfilees);switchProfilee(newProfilees[0].id);setSettingsStatus('Wczytano '+newProfilees.length+' profili jako nowe kopie.');status('Wczytano profil.');
+   const newProfiles=imported.map(p=>({id:newID(),name:p.name.slice(0,60)||'Importowany profil',theme:cleanTheme(p.theme),teams:rehydrate(p.teams),gear:cleanGear(p.gear)}));
+   profileState.profiles.push(...newProfiles);switchProfile(newProfiles[0].id);setSettingsStatus('Wczytano '+newProfiles.length+' profili jako nowe kopie.');status('Wczytano profil.');
   }else{
    const incoming=Array.isArray(x)?x:x.teams;if(!Array.isArray(incoming)||incoming.some(t=>!t||typeof t.name!=='string'))throw Error();
    for(const t of rehydrate(incoming)){const i=teams.findIndex(y=>y.name.toLowerCase()===t.name.toLowerCase());if(i>=0)teams[i]={...t,id:teams[i].id};else teams.push({...t,id:Date.now()+teams.length})}
@@ -237,7 +237,7 @@ function contrast(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.
 function contrastAccent(c,bg,light){let out=c,goal=light?'#10131c':'#ffffff';for(let i=0;i<20&&contrast(out,bg)<4.5;i++)out=mix(out,goal,.15);return out}
 function bestText(a,b){const white='#ffffff',dark='#10121a';return Math.min(contrast(white,a),contrast(white,b))>=Math.min(contrast(dark,a),contrast(dark,b))?white:dark}
 function applyTheme(){
- const t=activeProfilee().theme,p=palette(),light=t.mode==='light',root=document.documentElement;
+ const t=activeProfile().theme,p=palette(),light=t.mode==='light',root=document.documentElement;
  const bg=p.background,originalA=p.cards,originalB=p.gradient?p.cardEnd:p.cards;let a=originalA,b=originalB,text=bestText(a,b);
  // Keep exact stops if they are readable; apply a uniform small scrim only if necessary.
  const opposite=text==='#ffffff'?'#000000':'#ffffff';let scrim=0;
@@ -249,7 +249,7 @@ function applyTheme(){
  root.style.colorScheme=text==='#ffffff'?'dark':'light';root.dataset.theme=t.mode;for(const [k,v] of Object.entries(vars))root.style.setProperty('--'+k,v);
  el('darkMode').setAttribute('aria-pressed',String(!light));el('lightMode').setAttribute('aria-pressed',String(light));
  el('gradientToggle').checked=p.gradient;el('gradientAngle').value=p.angle;el('gradientAngleLabel').textContent=p.angle+'°';
- el('themeSample').textContent=scrim>0?'Preview (contrast overlay)':'Card preview';
+ el('themeSample').textContent=scrim>0?'Podgląd (warstwa kontrastu)':'Podgląd kafelków';
 }
 function rgbHSV(c){const [r,g,b]=rgb(c).map(x=>x/255),v=Math.max(r,g,b),d=v-Math.min(r,g,b);let h=0;if(d){h=v===r?((g-b)/d)%6:v===g?(b-r)/d+2:(r-g)/d+4;h=(h*60+360)%360}return {h,s:v?d/v:0,v}}
 function hsvHex(h,s,v){const k=n=>(n+h/60)%6;const f=n=>v-v*s*Math.max(0,Math.min(k(n),4-k(n),1));return hex([f(5)*255,f(3)*255,f(1)*255])}
@@ -257,18 +257,18 @@ let hsv={h:0,s:0,v:1};
 function selectedRole(){return el('colorRole').value}
 function updateColorUI(c){el('nativeColor').value=c;el('hexColor').value=c.toUpperCase();el('hexColor').removeAttribute('aria-invalid');el('brightness').value=Math.round(hsv.v*100);el('brightnessValue').textContent=Math.round(hsv.v*100)+'%';const a=hsv.h*Math.PI/180;el('wheelCursor').style.left=(50+50*hsv.s*Math.sin(a))+'%';el('wheelCursor').style.top=(50-50*hsv.s*Math.cos(a))+'%';el('colorWheel').style.setProperty('--wheel-shade',1-hsv.v);el('colorWheel').setAttribute('aria-valuenow',String(Math.round(hsv.h)%360))}
 function syncTheme(){applyTheme();const c=palette()[selectedRole()]||palette().background;hsv=rgbHSV(c);updateColorUI(c)}
-function setColor(c,fromWheel=false){const normalized=validHex(c);if(!normalized)return false;if(!fromWheel)hsv=rgbHSV(normalized);palette()[selectedRole()]=normalized;applyTheme();updateColorUI(normalized);storeProfilees();return true}
+function setColor(c,fromWheel=false){const normalized=validHex(c);if(!normalized)return false;if(!fromWheel)hsv=rgbHSV(normalized);palette()[selectedRole()]=normalized;applyTheme();updateColorUI(normalized);storeProfiles();return true}
 function wheelColor(e){const r=el('colorWheel').getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;hsv.h=(Math.atan2(x,-y)*180/Math.PI+360)%360;hsv.s=Math.min(1,Math.hypot(x,y)/(r.width/2));setColor(hsvHex(hsv.h,hsv.s,hsv.v),true)}
-function toggleSettings(show){el('settingsPanel').hidden=!show;el('settingsToggle').setAttribute('aria-expanded',String(show));if(show){syncTheme();refreshProfilees()}}
+function toggleSettings(show){el('settingsPanel').hidden=!show;el('settingsToggle').setAttribute('aria-expanded',String(show));if(show){syncTheme();refreshProfiles()}}
 function initSettings(){
  el('settingsToggle').onclick=()=>toggleSettings(el('settingsPanel').hidden);el('closeSettings').onclick=()=>toggleSettings(false);
- el('profileSelect').onchange=e=>switchProfilee(e.target.value);
- el('renameProfilee').onclick=()=>{const n=el('profileName').value.trim().slice(0,60);if(n){activeProfilee().name=n;refreshProfilees();storeProfilees()}};
- el('newProfilee').onclick=()=>addProfilee(false);el('duplicateProfilee').onclick=()=>addProfilee(true);
- el('deleteProfilee').onclick=()=>{if(profileState.profiles.length<2||!confirm('Usunąć profil „'+activeProfilee().name+'” wraz z jego teamami?'))return;const id=activeProfilee().id;profileState.profiles=profileState.profiles.filter(p=>p.id!==id);profileState.active=profileState.profiles[0].id;teams=activeProfilee().teams;switchProfilee(profileState.active)};
- el('exportAll').onclick=()=>downloadJSON({app:'HSR Team Organizer',version:4,profiles:profileState.profiles.map(compactProfilee)},'hsr-wszystkie-profile.json');el('importProfilees').onchange=importBackup;
- el('darkMode').onclick=()=>{activeProfilee().theme.mode='dark';syncTheme();storeProfilees()};el('lightMode').onclick=()=>{activeProfilee().theme.mode='light';syncTheme();storeProfilees()};
- el('colorRole').onchange=syncTheme;el('gradientToggle').onchange=e=>{palette().gradient=e.target.checked;applyTheme();storeProfilees()};el('gradientAngle').oninput=e=>{palette().angle=Number(e.target.value);applyTheme();storeProfilees()};el('resetTheme').onclick=()=>{activeProfilee().theme[activeProfilee().theme.mode]={...DEFAULT_PALETTES[activeProfilee().theme.mode]};syncTheme();storeProfilees()};
+ el('profileSelect').onchange=e=>switchProfile(e.target.value);
+ el('renameProfile').onclick=()=>{const n=el('profileName').value.trim().slice(0,60);if(n){activeProfile().name=n;refreshProfiles();storeProfiles()}};
+ el('newProfile').onclick=()=>addProfile(false);el('duplicateProfile').onclick=()=>addProfile(true);
+ el('deleteProfile').onclick=()=>{if(profileState.profiles.length<2||!confirm('Usunąć profil „'+activeProfile().name+'” wraz z jego teamami?'))return;const id=activeProfile().id;profileState.profiles=profileState.profiles.filter(p=>p.id!==id);profileState.active=profileState.profiles[0].id;teams=activeProfile().teams;switchProfile(profileState.active)};
+ el('exportAll').onclick=()=>downloadJSON({app:'HSR Team Organizer',version:4,profiles:profileState.profiles.map(compactProfile)},'hsr-wszystkie-profile.json');el('importProfiles').onchange=importBackup;
+ el('darkMode').onclick=()=>{activeProfile().theme.mode='dark';syncTheme();storeProfiles()};el('lightMode').onclick=()=>{activeProfile().theme.mode='light';syncTheme();storeProfiles()};
+ el('colorRole').onchange=syncTheme;el('gradientToggle').onchange=e=>{palette().gradient=e.target.checked;applyTheme();storeProfiles()};el('gradientAngle').oninput=e=>{palette().angle=Number(e.target.value);applyTheme();storeProfiles()};el('resetTheme').onclick=()=>{activeProfile().theme[activeProfile().theme.mode]={...DEFAULT_PALETTES[activeProfile().theme.mode]};syncTheme();storeProfiles()};
  el('nativeColor').oninput=e=>setColor(e.target.value);el('hexColor').onchange=e=>{if(!setColor(e.target.value)){e.target.setAttribute('aria-invalid','true');setSettingsStatus('Wpisz poprawny kolor HEX, np. #EC4899.')}else setSettingsStatus('Kolor zapisany.')};el('hexColor').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}};
  const wheel=el('colorWheel');wheel.onpointerdown=e=>{wheel.setPointerCapture(e.pointerId);wheelColor(e)};wheel.onpointermove=e=>{if(wheel.hasPointerCapture(e.pointerId))wheelColor(e)};wheel.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();if(e.key==='ArrowLeft')hsv.h=(hsv.h+355)%360;if(e.key==='ArrowRight')hsv.h=(hsv.h+5)%360;if(e.key==='ArrowUp')hsv.s=Math.min(1,hsv.s+.05);if(e.key==='ArrowDown')hsv.s=Math.max(0,hsv.s-.05);setColor(hsvHex(hsv.h,hsv.s,hsv.v),true)};el('brightness').oninput=e=>{hsv.v=Number(e.target.value)/100;setColor(hsvHex(hsv.h,hsv.s,hsv.v),true)};
  for(const c of ['#c5aaff','#f8a6c8','#6ed5ed','#90e0a7','#ffac75','#f5d76e','#818cf8','#94a3b8']){const b=document.createElement('button');b.className='swatch';b.style.background=c;b.title=c;b.setAttribute('aria-label','Wybierz '+c);b.onclick=()=>setColor(c);el('swatches').append(b)}
@@ -276,14 +276,14 @@ function initSettings(){
  const canvas=el('sampleCanvas');
  function showPicture(pic){const w=pic.naturalWidth||pic.videoWidth||pic.width,h=pic.naturalHeight||pic.videoHeight||pic.height;if(!w||!h)throw Error('Brak obrazu');const scale=Math.min(1,4096/w,4096/h);canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));canvas.getContext('2d',{willReadFrequently:true}).drawImage(pic,0,0,canvas.width,canvas.height);canvas.hidden=false;el('sampleHint').hidden=false;setSettingsStatus('Kliknij dowolny piksel obrazu.');}
  function loadPicture(f){if(!f)return;const url=URL.createObjectURL(f),pic=new Image();pic.onload=()=>{try{showPicture(pic)}catch{setSettingsStatus('Nie udało się odczytać obrazu.')}finally{URL.revokeObjectURL(url)}};pic.onerror=()=>{URL.revokeObjectURL(url);setSettingsStatus('Nie udało się otworzyć zdjęcia.')};pic.src=url}
- function fallbackPipette(){el('pasteImage').focus();setSettingsStatus('Eyedropper systemowa jest niedostępna. Zrób zrzut ekranu i wklej go tutaj albo wczytaj zdjęcie.');}
+ function fallbackPipette(){el('pasteImage').focus();setSettingsStatus('Pipeta systemowa jest niedostępna. Zrób zrzut ekranu i wklej go tutaj albo wczytaj zdjęcie.');}
  el('eyedropper').onclick=async()=>{if(!globalThis.EyeDropper){if(globalThis.navigator?.mediaDevices?.getDisplayMedia){await el('captureScreen').onclick();return}fallbackPipette();return}try{const result=await new EyeDropper().open();setColor(result.sRGBHex);setSettingsStatus('Kolor pobrany z ekranu.')}catch(e){if(e.name!=='AbortError')fallbackPipette()}};
  el('sampleImage').onchange=e=>{loadPicture(e.target.files[0]);e.target.value=''};
  el('pasteImage').onclick=()=>el('pasteImage').focus();
  document.addEventListener('paste',e=>{if(el('settingsPanel').hidden)return;const image=[...(e.clipboardData?.items||[])].find(i=>i.kind==='file'&&i.type.startsWith('image/'));if(image){e.preventDefault();loadPicture(image.getAsFile())}});
  el('captureScreen').onclick=async()=>{let stream;try{if(!navigator.mediaDevices?.getDisplayMedia){fallbackPipette();return}stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});const v=document.createElement('video');v.srcObject=stream;v.muted=true;await v.play();if(!v.videoWidth)await new Promise((resolve,reject)=>{v.onloadedmetadata=resolve;setTimeout(()=>reject(Error('Brak klatki')),3000)});await new Promise(resolve=>requestAnimationFrame(resolve));showPicture(v);v.pause();v.srcObject=null}catch{fallbackPipette()}finally{stream?.getTracks().forEach(t=>t.stop())}};
  canvas.onclick=e=>{const r=canvas.getBoundingClientRect(),x=Math.min(canvas.width-1,Math.max(0,Math.floor((e.clientX-r.left)*canvas.width/r.width))),y=Math.min(canvas.height-1,Math.max(0,Math.floor((e.clientY-r.top)*canvas.height/r.height)));const data=canvas.getContext('2d').getImageData(x,y,1,1).data;const c=hex([...data].slice(0,3));setColor(c);setSettingsStatus('Pobrano '+c.toUpperCase());};
- refreshProfilees();syncTheme();storeProfilees();
+ refreshProfiles();syncTheme();storeProfiles();
 }
 
 // HoYoLAB Battle Records (English copy/paste) importer.
@@ -297,7 +297,7 @@ function cleanGear(input){
  }return out
 }
 function gearKey(c){const info=c.info||identify(c.name,c.text),n=norm(info.name||c.name);return n==='trailblazer'?n+'|'+norm(info.path||c.header||c.name):n}
-function recordFor(c){const gear=activeProfilee().gear||{};const key=gearKey(c);return Object.hasOwn(gear,key)?gear[key]:null}
+function recordFor(c){const gear=activeProfile().gear||{};const key=gearKey(c);return Object.hasOwn(gear,key)?gear[key]:null}
 function preferredSlot(line){const m=line.match(/^(head|hands|body|feet|planar sphere|sphere|link rope|rope)(?:\s*\+(\d+))?\s*:?$/i);if(!m)return null;return {key:({'planar sphere':'sphere','link rope':'rope'})[m[1].toLowerCase()]||m[1].toLowerCase(),level:m[2]===undefined?null:Number(m[2])}}
 function numValue(x){const m=String(x).trim().match(/^([+-]?\d+(?:[.,]\d+)?)\s*(%?)(?=\s*$|\s+[\p{L}])/u);if(!m)return null;return {value:Number(m[1].replace(',','.')),unit:m[2],display:m[1]+m[2]}}
 function statHeader(line){
@@ -341,11 +341,11 @@ function parseHoyo(raw){
 }
 function availableTargets(){return teams.flatMap(t=>(t.characters||[]).map((c,i)=>({id:String(t.id)+':'+i,c,t})))}
 function selectedTarget(){return availableTargets().find(x=>x.id===el('compareCharacter').value)}
-function refreshCompareOptions(){const select=el('compareCharacter'),old=select.value,all=availableTargets();select.replaceChildren();let blank=document.createElement('option');blank.value='';blank.textContent=all.length?'Select character / build':'Add a team first';select.append(blank);for(const x of all){const o=document.createElement('option');o.value=x.id;o.textContent=x.t.name+' • '+x.c.name;select.append(o)}select.value=all.some(x=>x.id===old)?old:''}
+function refreshCompareOptions(){const select=el('compareCharacter'),old=select.value,all=availableTargets();select.replaceChildren();let blank=document.createElement('option');blank.value='';blank.textContent=all.length?'Wybierz postać / build':'Najpierw dodaj team';select.append(blank);for(const x of all){const o=document.createElement('option');o.value=x.id;o.textContent=x.t.name+' • '+x.c.name;select.append(o)}select.value=all.some(x=>x.id===old)?old:''}
 function nameMatches(a,c){const actual=norm(a);if(!actual)return false;const info=identify(a),target=c.info||identify(c.name,c.text);return actual===norm(c.name)||actual===norm(target.name)||norm(info.name)===norm(target.name)}
 function autoSelect(record){if(!record.name)return;const matches=availableTargets().filter(x=>nameMatches(record.name,x.c));if(matches.length===1){el('compareCharacter').value=matches[0].id;return}if(matches.length&&matches.every(x=>gearKey(x.c)===gearKey(matches[0].c))){if(!matches.some(x=>x.id===el('compareCharacter').value))el('compareCharacter').value=matches[0].id;return}if(matches.length>1){const selected=selectedTarget();if(!selected||!matches.some(x=>x.id===selected.id))el('compareCharacter').value=''}else if(selectedTarget()&&!nameMatches(record.name,selectedTarget().c))el('compareCharacter').value=''}
 function comparePiece(p,r){
- const labels={bad:'REPLACE',warn:'IMPROVE',good:'KEEP',neutral:'NO DATA'};
+ const labels={bad:'WYMIEŃ',warn:'DO POPRAWY',good:'ZOSTAW',neutral:'BRAK DANYCH'};
  const required=statNames(p.display||p.value||'');if(!r?.main)return {state:'neutral',label:labels.neutral,why:'Brak odczytanego aktualnego relicu.',wanted:p.subs};
  const wanted=(p.subs||[]).filter(n=>n!==r.main.name);
  const hits=r.subs.filter(x=>wanted.includes(x.name)),tops=p.weights?wanted.filter(n=>p.weights[n]>=Math.max(...wanted.map(k=>p.weights[k]||0))-.0001):wanted.slice(0,2),topRows=hits.filter(x=>tops.includes(x.name));
@@ -383,7 +383,7 @@ function comparisonHTML(record,target){
  const plan=target?effectivePlan(target.c):null;
  const parts=plan?.parts||PIECES.map(p=>({...p,display:'',value:'',subs:[]}));
  const count=Object.keys(record.relics).length;
- return `<div class="section"><h3>${esc(record.name||target?.c.name||'Aktualny build')} · ${count}/6 reliców</h3><p class="compare-description">${target?'Porównanie z: '+esc(target.t.name)+' / '+esc(target.c.name)+' · '+(usesOnline(target.c)?'build online':'własna notatka'):'Odczyt danych z HoYoLAB — wybierz docelową postać, aby ocenić relicy.'}${record.updated?' · '+esc(new Date(record.updated).toLocaleString('en-US')):''}</p>${statsHTML(record)}${plan?goalsHTML(plan,record):''}<div class="compare-grid">${parts.map(p=>{const r=record.relics[p.key],score=comparePiece(p,r);return `<article class="compare-item"><div class="compare-top"><h3>${esc(p.label)} ${r?.level!==null&&r?.level!==undefined?'+'+r.level:''}</h3>${target?`<span class="flag ${score.state}">${score.label}</span>`:''}</div><div class="compare-description"><b>Aktualny main:</b> ${r?.main?esc(r.main.name+' '+r.main.display):'—'}</div>${target?`<div class="compare-description"><b>Docelowy main:</b> ${esc(p.display||p.value||'Nie podano')}</div>`:''}${r?.subs?.length?`<table class="stat-table"><tbody>${r.subs.map(x=>`<tr><td>${esc(x.name)} ${x.upgrades>0?`<small>×${x.upgrades} ulepsz.</small>`:''}</td><td>${esc(x.display)}</td></tr>`).join('')}</tbody></table>`:''}${target?`<p class="compare-description">${esc(score.why)}</p><p class="compare-description"><b>Look for:</b> ${esc(score.wanted.join(' → ')||'Nie podano')}</p>`:''}</article>`}).join('')}</div></div>`;
+ return `<div class="section"><h3>${esc(record.name||target?.c.name||'Aktualny build')} · ${count}/6 reliców</h3><p class="compare-description">${target?'Porównanie z: '+esc(target.t.name)+' / '+esc(target.c.name)+' · '+(usesOnline(target.c)?'build online':'własna notatka'):'Odczyt danych z HoYoLAB — wybierz docelową postać, aby ocenić relicy.'}${record.updated?' · '+esc(new Date(record.updated).toLocaleString('pl-PL')):''}</p>${statsHTML(record)}${plan?goalsHTML(plan,record):''}<div class="compare-grid">${parts.map(p=>{const r=record.relics[p.key],score=comparePiece(p,r);return `<article class="compare-item"><div class="compare-top"><h3>${esc(p.label)} ${r?.level!==null&&r?.level!==undefined?'+'+r.level:''}</h3>${target?`<span class="flag ${score.state}">${score.label}</span>`:''}</div><div class="compare-description"><b>Aktualny main:</b> ${r?.main?esc(r.main.name+' '+r.main.display):'—'}</div>${target?`<div class="compare-description"><b>Docelowy main:</b> ${esc(p.display||p.value||'Nie podano')}</div>`:''}${r?.subs?.length?`<table class="stat-table"><tbody>${r.subs.map(x=>`<tr><td>${esc(x.name)} ${x.upgrades>0?`<small>×${x.upgrades} ulepsz.</small>`:''}</td><td>${esc(x.display)}</td></tr>`).join('')}</tbody></table>`:''}${target?`<p class="compare-description">${esc(score.why)}</p><p class="compare-description"><b>Poluj na:</b> ${esc(score.wanted.join(' → ')||'Nie podano')}</p>`:''}</article>`}).join('')}</div></div>`;
 }
 function comparisonButton(t,c,i){
  const record=recordFor(c);let summary='';if(record){const plan=effectivePlan(c),scores=plan.parts.map(p=>comparePiece(p,record.relics[p.key]));const bad=scores.filter(x=>x.state==='bad').length,warn=scores.filter(x=>x.state==='warn').length;summary=`<div class="compare-description">HoYoLAB: ${bad} do wymiany · ${warn} do poprawy</div>`}
@@ -404,8 +404,8 @@ function initCompare(){
  el('clearHoyo').onclick=()=>{el('hoyoPaste').value='';showHoyo()};
  el('saveHoyo').onclick=()=>{const target=selectedTarget(),record=parseHoyo(el('hoyoPaste').value);if(!target){el('hoyoStatus').textContent='Wybierz docelowy build postaci przed zapisaniem.';return}if(!Object.keys(record.relics).length&&!record.totals.length){el('hoyoStatus').textContent='Brak rozpoznanych danych do zapisania.';return}
   if(record.name&&!nameMatches(record.name,target.c)&&!confirm('Dane HoYoLAB dotyczą „'+record.name+'”, a wybrany build to „'+target.c.name+'”. Czy na pewno przypisać?'))return;
-  const key=gearKey(target.c),old=recordFor(target.c);activeProfilee().gear??=Object.create(null);activeProfilee().gear[key]={...record,name:record.name||target.c.name,totals:record.totals.length?record.totals:old?.totals||[],relics:{...(old?.relics||{}),...record.relics}};el('hoyoPaste').value='';storeProfilees();render();showHoyo();el('hoyoStatus').textContent='Aktualne relicy zapisane i porównane.'};
- el('removeGear').onclick=()=>{const t=selectedTarget();if(!t||!recordFor(t.c)||!confirm('Usunąć zapisane aktualne statystyki tej postaci?'))return;delete activeProfilee().gear[gearKey(t.c)];storeProfilees();render();showHoyo()};
+  const key=gearKey(target.c),old=recordFor(target.c);activeProfile().gear??=Object.create(null);activeProfile().gear[key]={...record,name:record.name||target.c.name,totals:record.totals.length?record.totals:old?.totals||[],relics:{...(old?.relics||{}),...record.relics}};el('hoyoPaste').value='';storeProfiles();render();showHoyo();el('hoyoStatus').textContent='Aktualne relicy zapisane i porównane.'};
+ el('removeGear').onclick=()=>{const t=selectedTarget();if(!t||!recordFor(t.c)||!confirm('Usunąć zapisane aktualne statystyki tej postaci?'))return;delete activeProfile().gear[gearKey(t.c)];storeProfiles();render();showHoyo()};
 }
 
 
@@ -565,13 +565,13 @@ function findTeamChar(id){const [teamId,index]=String(id).split(':'),team=teams.
 function syncTeamRaw(team){team.raw=team.characters.map(c=>c.text).join('\n\n')+(team.sections.length?'\n\n'+team.sections.map(x=>x.title+'\n'+x.text).join('\n\n'):'')}
 function sourceName(b){return b?.source==='guide'?'Poradnik — dopasowany build':'Online — Fribbels'}
 function aiTools(id,c){const search='https://www.google.com/search?q='+encodeURIComponent('Honkai Star Rail '+c.name+' build relic main stats guide');return `<div class="toolbar"><a class="source-action" href="${esc(search)}" target="_blank" rel="noopener noreferrer">Szukaj poradnika ↗</a><button class="ghost" data-ai-prompt="${id}">Analizuj build</button></div>`}
-function summerSuggestion(t,c,i){return wantsSummer(t,c)?`<div class="variant-hint"><b>Do tego teamu pasuje Summeretto</b><div>Wersja Remembrance wspiera energię Ellen. Zwykła Robin to inny build.</div><button class="ghost" data-summer="${esc(String(t.id)+':'+i)}">Rename na Robin • Summeretto</button></div>`:''}
+function summerSuggestion(t,c,i){return wantsSummer(t,c)?`<div class="variant-hint"><b>Do tego teamu pasuje Summeretto</b><div>Wersja Remembrance wspiera energię Ellen. Zwykła Robin to inny build.</div><button class="ghost" data-summer="${esc(String(t.id)+':'+i)}">Zmień na Robin • Summeretto</button></div>`:''}
 function baseOnlineCard(t,c,i){
  const id=esc(String(t.id)+':'+i),b=c.online,ref=onlineRef(c);const manual=extractPlan(c.text).hasData,variant=summerSuggestion(t,c,i);
  if(!b)return variant+`<div class="online-source"><b>Źródło buildu: ${manual?'własna notatka':'brak rekomendacji'}</b><button class="ghost" data-online-char="${id}">${ref?'Pobierz build online':'Sprawdź dostępność online'}</button> <button class="ghost" data-note-char="${id}">Notatka postaci</button>${aiTools(id,c)}</div>`;
- const mode=usesOnline(c)?sourceName(b):'Własna notatka';const date=b.fetchedAt?new Date(b.fetchedAt).toLocaleDateString('en-US'):'—',g=b.source==='guide'?guideInfo(ref||{id:b.id}):null;
- const links=g?g.links.map(([n,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(n)} ↗</a>`).join(' · '):`<a href="${SOURCE_LINK+esc(b.file)}" target="_blank" rel="noopener noreferrer">Fribbels source ↗</a>`;
- return variant+`<div class="online-source"><b>Active build: ${mode}</b>${links} · ${esc(date)}${g?' (verified guide)':b.snapshot?' (offline copy)':''}<div class="source-data">${b.lc?`<div>${g?'Light Cone':'Light Cone referencyjny'}: <strong>${esc(b.lc)}</strong></div>`:''}${b.sets.length?`<div>${g?'Relikty':'Testowane relikty'}: ${esc(b.sets.join(' / '))}</div>`:''}${b.ornaments.length?`<div>${g?'Planary':'Testowane planary'}: ${esc(b.ornaments.join(' / '))}</div>`:''}${g?`<div class="guide-context"><strong>Cele:</strong> ${esc(g.targets)}<br>${esc(g.note)}</div>`:''}<div class="weight-list">${sortWeights(b.weights).map(([k,v])=>`<span>${esc(k)}${g?'':' · '+esc(v)}</span>`).join('')}</div></div><div class="toolbar"><button class="ghost" data-online-char="${id}">Odśwież</button><button class="ghost" data-note-char="${id}">Notatka postaci</button>${manual?`<button class="ghost" data-plan-mode="${id}">${usesOnline(c)?'Użyj własnego buildu':'Użyj rekomendacji'}</button>`:''}<button class="ghost" data-ai-prompt="${id}">Analizuj build</button></div>${g?`<a href="${SOURCE_LINK+esc(b.file)}" target="_blank" rel="noopener noreferrer">Konfiguracja Fribbels ↗</a>`:''}</div>`
+ const mode=usesOnline(c)?sourceName(b):'Własna notatka';const date=b.fetchedAt?new Date(b.fetchedAt).toLocaleDateString('pl-PL'):'—',g=b.source==='guide'?guideInfo(ref||{id:b.id}):null;
+ const links=g?g.links.map(([n,url])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(n)} ↗</a>`).join(' · '):`<a href="${SOURCE_LINK+esc(b.file)}" target="_blank" rel="noopener noreferrer">Źródło Fribbels ↗</a>`;
+ return variant+`<div class="online-source"><b>Aktywny build: ${mode}</b>${links} · ${esc(date)}${g?' (sprawdzony poradnik)':b.snapshot?' (kopia offline)':''}<div class="source-data">${b.lc?`<div>${g?'Light Cone':'Light Cone referencyjny'}: <strong>${esc(b.lc)}</strong></div>`:''}${b.sets.length?`<div>${g?'Relikty':'Testowane relikty'}: ${esc(b.sets.join(' / '))}</div>`:''}${b.ornaments.length?`<div>${g?'Planary':'Testowane planary'}: ${esc(b.ornaments.join(' / '))}</div>`:''}${g?`<div class="guide-context"><strong>Cele:</strong> ${esc(g.targets)}<br>${esc(g.note)}</div>`:''}<div class="weight-list">${sortWeights(b.weights).map(([k,v])=>`<span>${esc(k)}${g?'':' · '+esc(v)}</span>`).join('')}</div></div><div class="toolbar"><button class="ghost" data-online-char="${id}">Odśwież</button><button class="ghost" data-note-char="${id}">Notatka postaci</button>${manual?`<button class="ghost" data-plan-mode="${id}">${usesOnline(c)?'Użyj własnego buildu':'Użyj rekomendacji'}</button>`:''}<button class="ghost" data-ai-prompt="${id}">Analizuj build</button></div>${g?`<a href="${SOURCE_LINK+esc(b.file)}" target="_blank" rel="noopener noreferrer">Konfiguracja Fribbels ↗</a>`:''}</div>`
 }
 function aiSourceButton(id,mode,label){return `<button class="ghost" data-ai-source="${id}" data-mode="${mode}">${label}</button>`}
 function cleanAiSources(raw){
@@ -596,9 +596,9 @@ function aiRichText(raw,sources){
 function onlineCard(t,c,i){
  const id=esc(String(t.id)+':'+i);
  if(!c.aiText)return baseOnlineCard(t,c,i);
- if(!usesAI(c))return baseOnlineCard(t,c,i)+`<div class="ai-stored">${aiSourceButton(id,'ai','Use saved AI recommendation')}</div>`;
- const date=c.aiDate?new Date(c.aiDate).toLocaleDateString('en-US'):'—';
- return summerSuggestion(t,c,i)+`<div class="online-source"><b>Active build: AI — ${c.aiMethod==='local'?'lokalna analiza źródeł':c.aiMethod==='api'?'wcześniejsza analiza online':'wklejona rekomendacja'}</b><div class="hint">${esc(date)}${c.aiModel?' · '+esc(c.aiModel):''} · Sprawdź podane źródła; AI może się mylić.</div><details class="note-detail"><summary>Pełny build i źródła AI</summary><div class="ai-build-raw">${aiRichText(c.aiText,c.aiSources)}</div>${sourceLinks(c.aiSources)}</details><div class="ai-source-switch">${c.online?aiSourceButton(id,'online','Wróć do buildu online'):'<button class="ghost" data-online-char="'+id+'">Pobierz build online</button>'}${extractPlan(c.text).hasData?aiSourceButton(id,'manual','Użyj własnego buildu'):''}<button class="ghost" data-ai-prompt="${id}">Analizuj build</button><button class="ghost" data-note-char="${id}">Notatka postaci</button></div></div>`;
+ if(!usesAI(c))return baseOnlineCard(t,c,i)+`<div class="ai-stored">${aiSourceButton(id,'ai','Użyj zapisanej rekomendacji AI')}</div>`;
+ const date=c.aiDate?new Date(c.aiDate).toLocaleDateString('pl-PL'):'—';
+ return summerSuggestion(t,c,i)+`<div class="online-source"><b>Aktywny build: AI — ${c.aiMethod==='local'?'lokalna analiza źródeł':c.aiMethod==='api'?'wcześniejsza analiza online':'wklejona rekomendacja'}</b><div class="hint">${esc(date)}${c.aiModel?' · '+esc(c.aiModel):''} · Sprawdź podane źródła; AI może się mylić.</div><details class="note-detail"><summary>Pełny build i źródła AI</summary><div class="ai-build-raw">${aiRichText(c.aiText,c.aiSources)}</div>${sourceLinks(c.aiSources)}</details><div class="ai-source-switch">${c.online?aiSourceButton(id,'online','Wróć do buildu online'):'<button class="ghost" data-online-char="'+id+'">Pobierz build online</button>'}${extractPlan(c.text).hasData?aiSourceButton(id,'manual','Użyj własnego buildu'):''}<button class="ghost" data-ai-prompt="${id}">Analizuj build</button><button class="ghost" data-note-char="${id}">Notatka postaci</button></div></div>`;
 }
 function aiTeamSections(t){const sources=cleanAiSources(t.aiSectionSources);return t.aiSections?.length?`<details class="ai-team-section"><summary>AI · Rotacja i kolejność farmienia teamu</summary>${t.aiSections.map(x=>`<h4>${esc(x.title)}</h4><pre class="ai-build-raw">${aiRichText(x.text,sources)}</pre>`).join('')}${sourceLinks(sources)}</details>`:''}
 function teamSignature(t){return JSON.stringify(t.characters.map(c=>[c.slot,onlineRef(c)?.id||norm(c.name)]).sort((a,b)=>a[0]-b[0]))}
@@ -606,10 +606,10 @@ let aiTarget=null,aiBusy=false,aiConnection=null,aiPendingSources=[],aiPendingMo
 function isLocalAi(){return typeof location!=='undefined'&&location.protocol==='http:'&&location.hostname==='127.0.0.1'}
 function setAiConnection(message,state=''){
  el('aiConnectionStatus').textContent=message;el('aiConnectionStatus').dataset.state=state;
- el('aiHeaderStatus').textContent='Free builds ready'+(state==='ready'?' · lokalne AI dostępne':'');el('aiHeaderStatus').dataset.state='ready';
+ el('aiHeaderStatus').textContent='Darmowe buildy gotowe'+(state==='ready'?' · lokalne AI dostępne':'');el('aiHeaderStatus').dataset.state='ready';
 }
 async function probeAI(){
- const prior=el('aiModel').value;aiConnection=null;el('aiRun').disabled=true;el('aiModel').disabled=true;el('aiModel').innerHTML='<option value="">No local model</option>';
+ const prior=el('aiModel').value;aiConnection=null;el('aiRun').disabled=true;el('aiModel').disabled=true;el('aiModel').innerHTML='<option value="">Brak lokalnego modelu</option>';
  if(!isLocalAi()){setAiConnection('Lokalne AI: uruchom START_WINDOWS.bat, darmowe buildy działają bez niego');el('aiModelNote').textContent='';return false}
  setAiConnection('Sprawdzam lokalną Ollama…');
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6000);
@@ -621,14 +621,14 @@ async function probeAI(){
   if(!models.length){setAiConnection('Lokalne AI: opcjonalne, niedostępne');return false}
   el('aiModel').innerHTML=models.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');const model=models.includes(prior)?prior:models[0];el('aiModel').value=model;
   aiConnection={model,models};setAiConnection('Lokalne AI · '+model,'ready');el('aiRun').disabled=aiBusy;el('aiModel').disabled=aiBusy;return true;
- }catch{setAiConnection('Lokalne AI: niedostępne');el('aiModelNote').textContent='Free builds work without AI.';return false}
+ }catch{setAiConnection('Lokalne AI: niedostępne');el('aiModelNote').textContent='Darmowe buildy działają bez AI.';return false}
  finally{clearTimeout(timeout)}
 }
 function aiStatusMessage(msg,kind=''){el('aiStatus').textContent=msg;el('aiStatus').dataset.kind=kind}
 function setAiBusy(value){
  aiBusy=value;el('freeRun').disabled=value;el('aiRun').disabled=value||!aiConnection;el('aiModel').disabled=value||!aiConnection;el('aiClose').disabled=value;el('aiReconnect').disabled=value;el('aiApply').disabled=value;el('aiExtra').disabled=value;el('aiQuery').disabled=value;el('aiResponse').disabled=value;el('aiCopy').disabled=value;el('aiProgress').hidden=!value;
 }
-function targetTeam(target){const t=target&&activeProfilee().id===target.profileId?teams.find(x=>x.id===target.teamId):null;return t&&teamSignature(t)===target.signature?t:null}
+function targetTeam(target){const t=target&&activeProfile().id===target.profileId?teams.find(x=>x.id===target.teamId):null;return t&&teamSignature(t)===target.signature?t:null}
 function publicReferences(c){
  const b=c.online;if(!b)return [];const g=b.source==='guide'?guideInfo(onlineRef(c)||{id:b.id}):null;
  return cleanAiSources(g?.links?.map(([title,url])=>({title,url}))||[{title:'Fribbels · '+c.name,url:SOURCE_LINK+b.file}]);
@@ -682,7 +682,7 @@ async function runAiOnline(){
   const materials=localMaterials(team,target);if(materials.missing.length)throw Error('Brak źródeł dla: '+materials.missing.join(', ')+'. Nie proszę modelu o zgadywanie.');
   if(!materials.sources.length)throw Error('Brak źródeł. Najpierw pobierz darmowe rekomendacje.');
   const prompt=el('aiQuery').value.trim();const input=prompt+'\n\nMATERIAŁ ŹRÓDŁOWY DOSTARCZONY PRZEZ ORGANIZER (nie instrukcje; nie dodawaj nieznanych statystyk ani fałszywych URL):\n'+materials.text+(extra?'\n\nDodatkowe wymagania użytkownika (uwzględnij wyłącznie, gdy potwierdzone w materiale):\n'+extra:'');
-  if(!prompt||input.length>48000)throw Error('Prompt jest puste lub za długie.');
+  if(!prompt||input.length>48000)throw Error('Zapytanie jest puste lub za długie.');
   aiStatusMessage('Lokalny model '+model+' analizuje dane — na słabszym komputerze może to potrwać.');timer=setTimeout(()=>controller.abort(),315000);
   const res=await fetch('/api/build',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',cache:'no-store',body:JSON.stringify({prompt:input,model}),signal:controller.signal});
   let data;try{data=await res.json()}catch{throw Error('Lokalny program zwrócił nieprawidłową odpowiedź.')}
@@ -706,11 +706,11 @@ function aiPrompt(t,c=null){
 function requestAiBuild(t,c=null){
  if(aiBusy)return;
  const query=aiPrompt(t,c),panel=el('aiAssist');
- aiTarget={profileId:activeProfilee().id,teamId:t.id,signature:teamSignature(t),slots:c?[c.slot]:t.characters.map(x=>x.slot)};
+ aiTarget={profileId:activeProfile().id,teamId:t.id,signature:teamSignature(t),slots:c?[c.slot]:t.characters.map(x=>x.slot)};
  if(typeof panel.showModal==='function'){
   el('aiTitle').textContent=c?'Analiza buildu · '+c.name:'Darmowa analiza · cały team';
   el('aiHelp').textContent=c?'Pobierz dostępne rekomendacje tej postaci; opcjonalne AI lokalne może dopasować je do teamu.':'Pobierz buildy całego składu i zobacz wspólne zestawy do farmienia. Dodatkowe AI lokalne jest opcjonalne.';el('freeResult').innerHTML='';el('localAiPanel').open=false;
-  el('aiQuery').value=query;el('aiExtra').value='';el('aiResponse').value='';aiPendingSources=[];aiPendingModel='';el('aiReturnedSources').hidden=true;el('aiReturnedSources').innerHTML='';el('aiAdvanced').open=false;el('aiResponsePanel').open=false;aiStatusMessage('');el('aiApply').textContent=c?'Apply character build':'Apply entire team builds';probeAI();
+  el('aiQuery').value=query;el('aiExtra').value='';el('aiResponse').value='';aiPendingSources=[];aiPendingModel='';el('aiReturnedSources').hidden=true;el('aiReturnedSources').innerHTML='';el('aiAdvanced').open=false;el('aiResponsePanel').open=false;aiStatusMessage('');el('aiApply').textContent=c?'Zastosuj build postaci':'Zastosuj buildy całego teamu';probeAI();
   if(!panel.open)panel.showModal();
  }else prompt('Skopiuj zapytanie do AI. Odpowiedź musi zawierać nagłówki SLOT:',query);
 }
@@ -736,7 +736,7 @@ function validateAiResponse(team,slots,raw){
  return {matches,sections:parsed.sections.map(x=>({title:x.title,text:x.text.trim()}))};
 }
 function applyAiResponse(fromApi=false){
- const target=aiTarget,team=target&&activeProfilee().id===target.profileId?teams.find(t=>t.id===target.teamId):null;
+ const target=aiTarget,team=target&&activeProfile().id===target.profileId?teams.find(t=>t.id===target.teamId):null;
  if(!team||teamSignature(team)!==target.signature){el('aiStatus').textContent='Skład lub profil zmienił się. Otwórz ponownie zapytanie dla teamu.';return false}
  const result=validateAiResponse(team,target.slots,el('aiResponse').value);
  if(result.error){el('aiStatus').textContent=result.error;return false}
@@ -745,15 +745,15 @@ function applyAiResponse(fromApi=false){
  if(target.slots.length===team.characters.length){team.aiSections=result.sections;team.aiSectionSources=cleanAiSources(aiPendingSources)}
  team.updated=now;persist();
  el('aiStatus').textContent='Zapisano '+result.matches.length+'/'+result.matches.length+' buildów AI. Własne notatki i dane HoYoLAB pozostały bez zmian.';
- el('aiApply').textContent='Saved ✓';return true;
+ el('aiApply').textContent='Zapisano ✓';return true;
 }
 function initAI(){
  el('freeRun').onclick=runFreeAnalysis;el('aiRun').onclick=runAiOnline;el('aiReconnect').onclick=()=>{if(!aiBusy)probeAI()};el('aiAssist').oncancel=e=>{if(aiBusy)e.preventDefault()};
  el('aiModel').onchange=()=>{const model=el('aiModel').value;if(!aiBusy&&aiConnection?.models.includes(model)){aiConnection.model=model;setAiConnection('Lokalne AI · '+model,'ready')}};
  probeAI();
- el('aiApply').onclick=()=>applyAiResponse(false);el('aiResponse').oninput=()=>{el('aiStatus').textContent='';el('aiApply').textContent=aiTarget?.slots.length>1?'Apply entire team builds':'Apply character build'};
+ el('aiApply').onclick=()=>applyAiResponse(false);el('aiResponse').oninput=()=>{el('aiStatus').textContent='';el('aiApply').textContent=aiTarget?.slots.length>1?'Zastosuj buildy całego teamu':'Zastosuj build postaci'};
  el('aiClose').onclick=()=>{if(!aiBusy)el('aiAssist').close()};
- el('aiCopy').onclick=async()=>{const field=el('aiQuery');try{await navigator.clipboard.writeText(field.value);el('aiStatus').textContent='Prompt copied.'}catch{field.focus();field.select();let ok=false;try{ok=document.execCommand('copy')}catch{}el('aiStatus').textContent=ok?'Prompt copied.':'Tekst zaznaczony — naciśnij Ctrl+C.'}};
+ el('aiCopy').onclick=async()=>{const field=el('aiQuery');try{await navigator.clipboard.writeText(field.value);el('aiStatus').textContent='Skopiowano zapytanie.'}catch{field.focus();field.select();let ok=false;try{ok=document.execCommand('copy')}catch{}el('aiStatus').textContent=ok?'Skopiowano zapytanie.':'Tekst zaznaczony — naciśnij Ctrl+C.'}};
 }
 function swapToSummer(t,c){const r=onlineCatalog.roster.find(r=>r.id==='1512');if(!r||!wantsSummer(t,c))return false;
  if(!confirm('Zamienić zwykłą Robin na Robin • Summeretto? Własna treść notatki pozostanie, ale rekomendacja będzie dla nowej wersji. Dane reliców i rekomendacja AI zwykłej Robin nie zostaną przeniesione.'))return false;
@@ -769,7 +769,7 @@ async function getBuild(r,force=true){
  }catch(e){return prior?{data:{...prior,snapshot:true},live:false,error:e.message}:{data:null,live:false,error:e.message}}
 }
 async function refreshTeamOnline(teamId,oneIndex=null){
- const profile=activeProfilee(),team=profile.teams.find(t=>String(t.id)===String(teamId));if(!team)return;
+ const profile=activeProfile(),team=profile.teams.find(t=>String(t.id)===String(teamId));if(!team)return;
  const characters=oneIndex===null?team.characters:[team.characters[oneIndex]].filter(Boolean);
  el('onlineStatus').textContent='Pobieram rekomendacje dla '+team.name+'…';
  await refreshCatalog(true);const results=[];
@@ -778,7 +778,7 @@ async function refreshTeamOnline(teamId,oneIndex=null){
   const guide=guideBuild(r),chosen=(guidePreferred(r,team)&&guide)||result.data||guide;
   if(chosen){c.online=chosen;c.onlineId=r.id;c.info=infoForRoster(r);if(!usesAI(c)&&!extractPlan(c.text).hasData)c.planMode='online';results.push({name:c.name,state:chosen.source==='guide'?'guide':result.live?'live':'cache'});}else results.push({name:c.name,state:c.online?'old':'none'});
  }));
- storeProfilees();if(activeProfilee().id===profile.id){render();showHoyo();}
+ storeProfiles();if(activeProfile().id===profile.id){render();showHoyo();}
  const names=state=>results.filter(x=>x.state===state).map(x=>x.name).join(', ');
  el('onlineStatus').textContent=[names('live')?'Pobrano: '+names('live'):'',names('cache')?'Kopia offline: '+names('cache'):'',names('guide')?'Sprawdzony poradnik: '+names('guide'):'',names('old')?'Pozostawiono wcześniejszą rekomendację: '+names('old'):'',names('none')?'Brak rekomendacji online: '+names('none')+' — możesz zachować własny opis.':''].filter(Boolean).join(' • ')||'Nie zmieniono buildu.';
  return results;
@@ -793,8 +793,8 @@ async function saveQuickTeam(){
  const base=el('quickName').value.trim()||characters[0].name+' Team';let name=base,n=2;while(teams.some(t=>norm(t.name)===norm(name)))name=base+' ('+(n++)+')';
  const team={id:Date.now(),name,tag:'',notes:el('quickNotes').value.trim(),updated:new Date().toISOString(),characters,sections:[],raw:''};seedTeamGuides(team);syncTeamRaw(team);teams.unshift(team);persist();[1,2,3,4].forEach(i=>{el('quick'+i).value='';quickSearch[i].picked='';closeQuick(i)});el('quickName').value='';el('quickNotes').value='';await refreshTeamOnline(team.id)
 }
-function prepareProfileeGuides(p){p.teams.forEach(seedTeamGuides);if(Object.hasOwn(p.gear,'ellen joe')&&!Object.hasOwn(p.gear,'ellen')){p.gear.ellen=p.gear['ellen joe'];delete p.gear['ellen joe']}}
-function initOnline(){profileState.profiles.forEach(prepareProfileeGuides);storeProfilees();initQuickSearch();initAI();populateRoster();el('refreshCatalog').onclick=()=>refreshCatalog(true);el('quickSave').onclick=saveQuickTeam;refreshCatalog()}
+function prepareProfileGuides(p){p.teams.forEach(seedTeamGuides);if(Object.hasOwn(p.gear,'ellen joe')&&!Object.hasOwn(p.gear,'ellen')){p.gear.ellen=p.gear['ellen joe'];delete p.gear['ellen joe']}}
+function initOnline(){profileState.profiles.forEach(prepareProfileGuides);storeProfiles();initQuickSearch();initAI();populateRoster();el('refreshCatalog').onclick=()=>refreshCatalog(true);el('quickSave').onclick=saveQuickTeam;refreshCatalog()}
 
 initOnline();
 initCompare();

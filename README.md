@@ -1,51 +1,84 @@
 # HSR Team Organizer 11.0 Free — open source
 
-An unofficial Honkai: Star Rail organizer with profiles, notes, themes, free online builds, HoYoLAB relic comparisons and optional local AI. MIT-licensed code.
+Nieoficjalny organizer Honkai: Star Rail. Profile, notatki, motywy, darmowe buildy online,
+porównanie reliców HoYoLAB i opcjonalne AI lokalne. Kod na licencji MIT.
 
-## Windows (quick start)
+## Windows (najszybszy start)
 
-1. Close the previous Organizer. Extract the entire ZIP into one folder (you can replace files from an earlier version).
-2. Run `START_WINDOWS.bat`. On first launch, it downloads official portable Python, verifies SHA-256 against the manifest and caches a local copy. If you used 10.1.2–10.1.4, the verified runtime should be reused. No administrator privileges or system installation are required.
-3. Your browser opens `http://127.0.0.1:8765/`. Keep the console open.
-4. Select a team and use the free team analysis and build download/apply controls. No API key, API account or API credits are required.
+1. Zamknij poprzedni Organizer. Rozpakuj cały ZIP do jednego folderu (możesz zastąpić pliki wcześniejszej wersji).
+2. Kliknij `START_WINDOWS.bat`. Przy pierwszym starcie launcher pobiera oficjalny portable Python,
+   weryfikuje SHA-256 z manifestu i zapisuje lokalną kopię. Jeśli używałeś 10.1.2–10.1.4,
+   sprawdzona kopia runtime powinna zostać użyta ponownie. Nie trzeba administratora ani instalacji systemowej.
+3. Przeglądarka otworzy `http://127.0.0.1:8765/`. Zostaw konsolę otwartą.
+4. Wybierz team i kliknij **Analizuj cały team za darmo → Pobierz i zastosuj darmowe buildy**.
+   Nie potrzebujesz żadnego klucza, konta API ani środków na API.
 
-Build selection and comparison use public Fribbels configurations and built-in, source-attributed guide recommendations. The app refreshes configurations, highlights substat priorities and common relic and planar sets. If a source is unavailable, it uses and labels a cached copy when available. Missing data is not guessed. Fribbels configurations are not guaranteed optimal builds for a specific team, full rotation simulations or rarity filters for every Light Cone.
+Wybór i porównanie buildów to publiczne konfiguracje Fribbels i wbudowane, opisane
+źródłowo rekomendacje poradnikowe. Aplikacja odświeża konfiguracje, wskazuje priorytety
+substatów oraz wspólne zestawy i planary. Jeżeli źródło jest niedostępne, używa zapisanej
+kopii (jeśli ją ma) i oznacza ją. Brak danych nie jest uzupełniany zgadywaniem.
+Konfiguracje Fribbels nie są gwarantowanym najlepszym buildem konkretnego teamu;
+nie są też pełną symulacją rotacji ani filtrem rarity wszystkich Light Cone.
 
-## Optional local AI — no paid API
+## Opcjonalne AI lokalne — bez płatnego API
 
-The regular Organizer works without AI. To further tailor recommendations to synergy and optional requirements, you can use an Ollama-supported model installed on your own computer:
+Zwykły Organizer działa bez AI. Jeżeli chcesz dodatkowo dopasowywać rekomendacje do
+synergii i opcjonalnych wymagań, możesz użyć zainstalowanego na TWOIM komputerze
+modelu obsługiwanego przez Ollama:
 
-1. Install Ollama: <https://ollama.com/download>. Check system requirements and disk space.
-2. Run `ollama pull qwen2.5:7b` in a terminal, for example (Qwen2.5 7B, about 4.7 GB; <https://ollama.com/library/qwen2.5:7b>). This is a one-time download of model weights, not a subscription. The Organizer does not download them automatically.
-3. Enable local-only mode as described at <https://docs.ollama.com/faq#how-do-i-disable-ollamas-cloud-features>: set `OLLAMA_NO_CLOUD=1` in the Ollama environment or `disable_ollama_cloud: true` in its configuration, then restart Ollama. No cloud login is needed. Choose a smaller model for limited GPU/RAM.
-4. Find the optional local AI (Ollama) section, check Ollama, select an installed model and optionally enter requirements (e.g. 4-star Light Cone, E0).
-5. Use the local AI build adjustment control. The app retrieves public data, sends it to the local model at 127.0.0.1:11434 and saves recommendations separately after validating names and stats. Unknown stats or missing data require manual correction.
+1. Zainstaluj Ollama: <https://ollama.com/download>. Sprawdź wymagania systemowe i wolne miejsce.
+2. W terminalu wykonaj np. `ollama pull qwen2.5:7b` (model Qwen2.5 7B, około 4,7 GB;
+   <https://ollama.com/library/qwen2.5:7b>). To jednorazowe pobranie własnych wag,
+   a nie abonament. Nie jest ono wykonywane automatycznie przez Organizer.
+3. Włącz tryb tylko lokalny zgodnie z <https://docs.ollama.com/faq#how-do-i-disable-ollamas-cloud-features>:
+   ustaw `OLLAMA_NO_CLOUD=1` w środowisku Ollama lub `disable_ollama_cloud: true` w jej konfiguracji,
+   i zrestartuj Ollama. Nie musisz logować się do usług chmurowych. Przy słabszym GPU/RAM wybierz mniejszy model.
+4. W Organizerze znajdź **Opcjonalnie: dopasuj z lokalnym AI (Ollama)**, kliknij **Sprawdź Ollama**,
+   wybierz zainstalowany model i opcjonalnie wpisz wymagania (np. 4★ Light Cone, E0).
+5. Kliknij **Dopasuj buildy z lokalnym AI**. Program pobiera publiczne dane, przekazuje je do
+   lokalnego modelu na 127.0.0.1:11434 i po weryfikacji nazw oraz statystyk zapisuje rekomendacje osobno.
+   Jeśli wynik zawiera nieznaną statystykę lub brak danych, wymaga ręcznej korekty.
 
-Ollama runs locally and requires no key for local models. The Organizer does not give the model search tools, use cloud endpoints or accept models without verified local GGUF weights, remote aliases or redirects. Users are responsible for configuring their Ollama server; disabling its cloud features adds protection. The model analyzes supplied sources and cannot independently search the web. AI recommendations may be wrong even with sources in context. Older AI builds and their sources remain in profiles; old keys are neither read nor required.
+Ollama działa lokalnie i nie wymaga klucza przy lokalnych modelach. Organizer nie udostępnia narzędzi
+wyszukiwania modelowi, nie używa chmurowych endpointów i odrzuca modele bez potwierdzonych lokalnych wag
+GGUF, zdalne aliasy oraz przekierowania. Użytkownik odpowiada za konfigurację własnego serwera Ollama;
+wyłączenie jego chmury jest dodatkowym zabezpieczeniem. Model analizuje dostarczone źródła, nie ma
+samodzielnego wyszukiwania web. Rekomendacje AI mogą się mylić, nawet przy źródłach w kontekście.
+Stare buildy AI i ich źródła pozostają w profilach; stare klucze nie są odczytywane ani potrzebne.
 
-**Ollama is optional.** If no model is installed, hardware is limited or the local server fails, use the free analysis control. Local inference consumes computer resources and energy, but the Organizer charges no credits or per-request fees.
+**Ollama nie jest wymagana.** Przy braku modelu, słabym GPU czy błędzie lokalnego serwera użyj
+pierwszego przycisku darmowej analizy. Praca lokalnego modelu zużywa zasoby i energię komputera,
+ale Organizer nie nalicza kredytów ani opłat za wywołania.
 
-## Mac/Linux, alternatives and security
+## Mac/Linux, alternatywy i bezpieczeństwo
 
-Run `sh start_macos_linux.sh` or `python3 server.py` (Python 3.10+). No pip installation is required.
-`START_WINDOWS.bat -Repair` repairs the verified runtime; `-Offline` disables optional local AI.
-`START_WINDOWS.bat -PythonPath "C:\path\python.exe"` uses your own interpreter.
-The frontend can be hosted statically (e.g. GitHub Pages); build retrieval depends on public sources and CORS. Local AI requires the local Organizer server and Ollama. Do not expose their ports to the internet.
+`sh start_macos_linux.sh` lub `python3 server.py` (Python 3.10+). Nie trzeba pip.
+`START_WINDOWS.bat -Repair` naprawia sprawdzony runtime, `-Offline` blokuje opcjonalne lokalne AI.
+`START_WINDOWS.bat -PythonPath "C:\\ścieżka\\python.exe"` używa własnego interpretera.
+Można otworzyć frontend statycznie (np. GitHub Pages); pobieranie buildów zależy od publicznych źródeł i CORS.
+Lokalne AI wymaga lokalnego serwera Organizera i Ollama; nie udostępniaj ich portów w internecie.
 
-## Preserving existing data
+## Zachowanie wcześniejszych danych
 
-Using the same address (127.0.0.1:8765) and browser preserves profiles, themes, HoYoLAB data, saved builds and notes in localStorage. Before updating, export a JSON backup in the appearance and profiles section. For an earlier standalone file, export and import profiles. Free analysis switches the active source to downloaded recommendations; the previous description and saved AI build remain available as separate sources. Notes and relic comparisons are not deleted.
+Przy tym samym adresie 127.0.0.1:8765 oraz tej samej przeglądarce profile, motywy,
+HoYoLAB, zapisane buildy i notatki pozostają w localStorage. Przed aktualizacją zrób kopię JSON
+w **Wygląd i profile**. Dla wcześniejszego pliku samodzielnego wyeksportuj i wczytaj profile.
+Darmowa analiza zmienia aktywne źródło na pobrane rekomendacje; poprzedni opis i zapisany build AI
+są nadal dostępne jako osobne źródła. Nie usuwa notatek ani porównań reliców.
 
-## Project structure
+## Struktura
 
-- `index.html`, `styles.css`, `app.js`, `data.js` — frontend, parsers, themes, profiles, catalog and sources.
-- `server.py` — local file server and optional Ollama integration.
-- `START_WINDOWS.bat`, `start_windows.ps1`, `start_macos_linux.sh` — launchers.
-- `test_server.py`, `test_launcher_probe.py` — tests without paid requests.
-- `LICENSE`, `THIRD_PARTY_NOTICES.md`, `CONTRIBUTING.md`, `SECURITY.md` — licenses and documentation.
-- `portraits/` — optional private artwork, ignored by Git.
+- `index.html`, `styles.css`, `app.js`, `data.js` — frontend, parsery, motywy, profile, catalog i źródła.
+- `server.py` — lokalny serwer plików i opcjonalna integracja Ollama.
+- `START_WINDOWS.bat`, `start_windows.ps1`, `start_macos_linux.sh` — launchery.
+- `test_server.py`, `test_launcher_probe.py` — testy bez płatnych zapytań.
+- `LICENSE`, `THIRD_PARTY_NOTICES.md`, `CONTRIBUTING.md`, `SECURITY.md` — licencje i dokumentacja.
+- `portraits/` — opcjonalne prywatne grafiki, ignorowane przez Git.
 
-Tests: `python test_server.py`, `python test_launcher_probe.py`. Ollama integration is tested with a simulated local API; actual quality and speed depend on the installed model and hardware.
-Application code is MIT-licensed; external sources and models have separate licenses. This package contains no model weights, downloaded portraits, private profiles or keys. Included Fribbels sources have their own MIT license.
+Testy: `python test_server.py`, `python test_launcher_probe.py`. Integrację Ollama testuje się
+z symulowanym lokalnym API; prawdziwa jakość i szybkość zależą od zainstalowanego modelu i sprzętu.
+Kod aplikacji MIT, zewnętrzne źródła i modele mają odrębne licencje. Paczka nie zawiera wag modeli,
+pobranych portretów, prywatnych profili ani kluczy. Dołączone źródła Fribbels mają swoją licencję MIT.
 
-Sources: <https://github.com/fribbels/hsr-optimizer>, <https://docs.ollama.com/api/tags>, <https://docs.ollama.com/api/chat>, <https://www.python.org/ftp/python/index-windows.json>.
+Źródła: <https://github.com/fribbels/hsr-optimizer>, <https://docs.ollama.com/api/tags>,
+<https://docs.ollama.com/api/chat>, <https://www.python.org/ftp/python/index-windows.json>.
